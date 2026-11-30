@@ -8,6 +8,16 @@ Track what's new and what's changed in our API. We publish an entry for every us
 
 Subscribe to updates via the RSS feed at [`/changelog/rss.xml`](https://docs.engine.usesophic.com/changelog/rss.xml).
 
+<Update label="November 30, 2026" description="additions">
+  ## Expected activity claims record self-directed trading, and two fields turn optional
+
+  **Added**
+  - Three optional fields on an `expected_activity` claim: `self_directed` (`yes`, `no`, or `not_sure`: whether the person plans to trade themselves, apart from the managed portfolio), `self_directed_amount` (roughly how much they'd invest themselves, as a EUR amount band), and `self_directed_asset_classes` (what they'd invest in). Write them with [Write a claim value for a person](/api-reference/customers/write-a-claim-value-for-a-person) or [Add a version to a claim](/api-reference/customers/add-a-version-to-a-claim).
+
+  **Changed**
+  - `asset_classes` and `annual_transactions` on an `expected_activity` claim are no longer required and can come back `null`, since the advisory journey stopped asking them (the managed portfolio's instruments come from the mandate). `asset_classes` now defaults to an empty list.
+</Update>
+
 <Update label="November 26, 2026" description="additions">
   ## Fee variants gain an order purpose scope, contact details need a phone number, and fees get minimums
 
