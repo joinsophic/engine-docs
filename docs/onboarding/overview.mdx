@@ -32,7 +32,7 @@ You don't create customers directly. Submit an application and we provision the 
 |---|---|---|
 | Person | `per_` | You, via [`POST /persons`](/api-reference/customers/create-a-person) |
 | Person claim | `clm_` | You, via [`POST /persons/{person_id}/claims`](/api-reference/customers/write-a-claim-value-for-a-person) |
-| Onboarding application | `onba_` | You, via [`POST /onboarding-applications`](/api-reference/onboarding/submit-an-onboarding-application) |
+| Onboarding application | `onba_` | You, via [`POST /onboarding/applications`](/api-reference/onboarding/submit-an-onboarding-application) |
 | Customer | `cus_` | Us, after application approval |
 
 ## A complete example
@@ -70,7 +70,7 @@ Individual end-to-end. For a business, create a person for the legal entity plus
   </Step>
   <Step title="Submit the onboarding application">
     ```bash
-    curl -X POST https://api.joinsophic.com/onboarding-applications \
+    curl -X POST https://api.joinsophic.com/onboarding/applications \
       -H "Authorization: Bearer YOUR_ACCESS_TOKEN" \
       -H "Content-Type: application/json" \
       -d '{
@@ -98,7 +98,7 @@ Individual end-to-end. For a business, create a person for the legal entity plus
     ```
   </Step>
   <Step title="Wait for compliance review">
-    You'll get back `status` `pending` with no `outcome` yet. Poll [`GET /onboarding-applications/{id}`](/docs/onboarding/applications#retrieving-an-application) for updates; the customer and accounts appear once compliance approves.
+    You'll get back `status` `pending` with no `outcome` yet. Poll [`GET /onboarding/applications/{id}`](/docs/onboarding/applications#retrieving-an-application) for updates; the customer and accounts appear once compliance approves.
   </Step>
 </Steps>
 

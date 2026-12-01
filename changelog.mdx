@@ -8,6 +8,18 @@ Track what's new and what's changed in our API. We publish an entry for every us
 
 Subscribe to updates via the RSS feed at [`/changelog/rss.xml`](https://docs.engine.usesophic.com/changelog/rss.xml).
 
+<Update label="December 1, 2026" description="2026-12-01">
+  ## Onboarding applications move to `/onboarding/applications`
+
+  <Info>New API version `2026-12-01`. See [Versioning](/api-reference/versioning) to migrate.</Info>
+
+  **Breaking**
+  - [Submit an onboarding application](/api-reference/onboarding/submit-an-onboarding-application) and [Retrieve an onboarding application](/api-reference/onboarding/retrieve-an-onboarding-application) move from `/onboarding-applications` to `/onboarding/applications`, with the same request and response. On `2026-12-01` and later the old paths return `404`, and so does a request without an `Api-Version` header. Clients pinned to `2026-11-25` or earlier keep both paths.
+
+  **Added**
+  - `POST /onboarding/applications` and `GET /onboarding/applications/{id}` answer on every API version, so you can switch paths before you move your pin.
+</Update>
+
 <Update label="November 26, 2026" description="additions">
   ## Fee variants gain an order purpose scope, contact details need a phone number, and fees get minimums
 
