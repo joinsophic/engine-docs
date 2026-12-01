@@ -7082,11 +7082,18 @@
             "title": "Annual Transactions"
           },
           "asset_classes": {
-            "items": {
-              "type": "string"
-            },
-            "title": "Asset Classes",
-            "type": "array"
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Asset Classes"
           },
           "claim_type": {
             "const": "expected_activity",
@@ -7122,11 +7129,18 @@
             ]
           },
           "self_directed_asset_classes": {
-            "items": {
-              "type": "string"
-            },
-            "title": "Self Directed Asset Classes",
-            "type": "array"
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Self Directed Asset Classes"
           }
         },
         "required": [
@@ -7152,11 +7166,18 @@
             "title": "Annual Transactions"
           },
           "asset_classes": {
-            "items": {
-              "type": "string"
-            },
-            "title": "Asset Classes",
-            "type": "array"
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Asset Classes"
           },
           "based_on": {
             "anyOf": [
@@ -7224,11 +7245,18 @@
             ]
           },
           "self_directed_asset_classes": {
-            "items": {
-              "type": "string"
-            },
-            "title": "Self Directed Asset Classes",
-            "type": "array"
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Self Directed Asset Classes"
           }
         },
         "required": [
@@ -7254,11 +7282,18 @@
             "title": "Annual Transactions"
           },
           "asset_classes": {
-            "items": {
-              "type": "string"
-            },
-            "title": "Asset Classes",
-            "type": "array"
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Asset Classes"
           },
           "claim_type": {
             "const": "expected_activity",
@@ -7308,11 +7343,18 @@
             ]
           },
           "self_directed_asset_classes": {
-            "items": {
-              "type": "string"
-            },
-            "title": "Self Directed Asset Classes",
-            "type": "array"
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Self Directed Asset Classes"
           },
           "status": {
             "description": "The status of the claim (`pending` or `verified`).",
