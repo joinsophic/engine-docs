@@ -8,6 +8,13 @@ Track what's new and what's changed in our API. We publish an entry for every us
 
 Subscribe to updates via the RSS feed at [`/changelog/rss.xml`](https://docs.engine.usesophic.com/changelog/rss.xml).
 
+<Update label="December 1, 2026" description="additions">
+  ## Expected activity claims distinguish not-asked fields from empty answers
+
+  **Changed**
+  - `asset_classes` and `self_directed_asset_classes` on an `expected_activity` claim now come back `null` when the onboarding journey never asked for them; an empty list still means the question was asked and nothing was chosen. Before, an unasked field stored an empty list, so the two cases looked the same on [Retrieve a person claim](/api-reference/customers/retrieve-a-person-claim) and [List claims for a person](/api-reference/customers/list-claims-for-a-person). Claims written before this change keep their stored values.
+</Update>
+
 <Update label="November 30, 2026" description="additions">
   ## Expected activity claims record self-directed trading, and two fields turn optional
 
@@ -15,7 +22,7 @@ Subscribe to updates via the RSS feed at [`/changelog/rss.xml`](https://docs.eng
   - Three optional fields on an `expected_activity` claim: `self_directed` (`yes`, `no`, or `not_sure`: whether the person plans to trade themselves, apart from the managed portfolio), `self_directed_amount` (roughly how much they'd invest themselves, as a EUR amount band), and `self_directed_asset_classes` (what they'd invest in). Write them with [Write a claim value for a person](/api-reference/customers/write-a-claim-value-for-a-person) or [Add a version to a claim](/api-reference/customers/add-a-version-to-a-claim).
 
   **Changed**
-  - `asset_classes` and `annual_transactions` on an `expected_activity` claim are no longer required, since the advisory journey stopped asking them (the managed portfolio's instruments come from the mandate). `asset_classes` defaults to an empty list, and `annual_transactions` can come back `null`.
+  - `asset_classes` and `annual_transactions` on an `expected_activity` claim are no longer required, since the advisory journey stopped asking them (the managed portfolio's instruments come from the mandate). `annual_transactions` can come back `null`.
 </Update>
 
 <Update label="November 26, 2026" description="additions">
