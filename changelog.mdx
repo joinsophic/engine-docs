@@ -8,6 +8,13 @@ Track what's new and what's changed in our API. We publish an entry for every us
 
 Subscribe to updates via the RSS feed at [`/changelog/rss.xml`](https://docs.engine.usesophic.com/changelog/rss.xml).
 
+<Update label="December 2, 2026" description="additions">
+  ## Onboarding applications are served at `/onboarding/applications`
+
+  **Deprecated**
+  - [Submit an onboarding application](/api-reference/onboarding/submit-an-onboarding-application) and [Retrieve an onboarding application](/api-reference/onboarding/retrieve-an-onboarding-application) are now documented at `/onboarding/applications`, with the same request and response. The old `/onboarding-applications` paths are deprecated, and their responses now carry `Deprecation` and `Link: rel="successor-version"` headers. Please update your integration to the new paths as soon as possible.
+</Update>
+
 <Update label="November 26, 2026" description="additions">
   ## Fee variants gain an order purpose scope, contact details need a phone number, and fees get minimums
 
