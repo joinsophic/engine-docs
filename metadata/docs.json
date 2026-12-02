@@ -246,7 +246,7 @@
       "detail": "Withdrawals are not enabled for this account."
     }
   ],
-  "openapi_sha256": "7017485d318b11d42fd81ba58b454612325132661f87e4cbab0bfe8fa95b4419",
+  "openapi_sha256": "ac23b2c8185eb4ade48855a229134a3df84f8e03e8399660296231f995429cab",
   "schema_version": 1,
   "webhook_events": [
     {

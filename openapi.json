@@ -8317,7 +8317,7 @@
                 "type": "null"
               }
             ],
-            "description": "ID of the strategy this variant is scoped to: it prices every holding of a portfolio following that strategy (recurring fees only). Null when the variant has no strategy scope.",
+            "description": "ID of the strategy this variant is scoped to: on a recurring fee it prices every holding of a portfolio following that strategy, on a transaction fee every order in such a portfolio. Null when the variant has no strategy scope.",
             "examples": [
               "str_8kQ2mXp4Rt"
             ],
