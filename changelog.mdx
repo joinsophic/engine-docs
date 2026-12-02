@@ -8,6 +8,13 @@ Track what's new and what's changed in our API. We publish an entry for every us
 
 Subscribe to updates via the RSS feed at [`/changelog/rss.xml`](https://docs.engine.usesophic.com/changelog/rss.xml).
 
+<Update label="December 2, 2026" description="additions">
+  ## Fee variants can be scoped to a strategy on transaction fees too
+
+  **Added**
+  - `strategy` on a fee variant now applies to transaction fees as well as recurring fees: a strategy-scoped variant prices every order in a portfolio following that strategy, ahead of the `order_purpose` and instrument scopes. Read it on [Retrieve a fee](/api-reference/billing/retrieve-a-fee); you'll see its effect in the fees of [Get an order quote](/api-reference/trading/get-an-order-quote) and in the charged amounts on [Retrieve a fee charge](/api-reference/billing/retrieve-a-fee-charge).
+</Update>
+
 <Update label="December 1, 2026" description="additions">
   ## Expected activity claims distinguish not-asked fields, and pre-verification funding accounts list cleanly
 
