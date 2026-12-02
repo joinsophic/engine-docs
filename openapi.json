@@ -21844,7 +21844,7 @@
         ]
       }
     },
-    "/onboarding-applications": {
+    "/onboarding/applications": {
       "post": {
         "description": "Submits an onboarding application for compliance review. All referenced persons must already exist. The application is validated against the onboarding requirements for the given customer type.",
         "operationId": "submit_onboarding_application_onboarding_applications_post",
@@ -21891,7 +21891,7 @@
         ]
       }
     },
-    "/onboarding-applications/{id}": {
+    "/onboarding/applications/{id}": {
       "get": {
         "description": "Retrieve a persisted onboarding application by its ID.",
         "operationId": "get_onboarding_application_onboarding_applications__id__get",
