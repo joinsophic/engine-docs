@@ -8179,7 +8179,7 @@
                 "type": "null"
               }
             ],
-            "description": "ID of the strategy this variant is scoped to: it prices every holding of a portfolio following that strategy (recurring fees only). Null when the variant has no strategy scope.",
+            "description": "ID of the strategy this variant is scoped to: on a recurring fee it prices every holding of a portfolio following that strategy, on a transaction fee every order in such a portfolio. Null when the variant has no strategy scope.",
             "examples": [
               "str_8kQ2mXp4Rt"
             ],
@@ -21696,7 +21696,7 @@
         ]
       }
     },
-    "/onboarding-applications": {
+    "/onboarding/applications": {
       "post": {
         "description": "Submits an onboarding application for compliance review. All referenced persons must already exist. The application is validated against the onboarding requirements for the given customer type.",
         "operationId": "submit_onboarding_application_onboarding_applications_post",
@@ -21743,7 +21743,7 @@
         ]
       }
     },
-    "/onboarding-applications/{id}": {
+    "/onboarding/applications/{id}": {
       "get": {
         "description": "Retrieve a persisted onboarding application by its ID.",
         "operationId": "get_onboarding_application_onboarding_applications__id__get",
