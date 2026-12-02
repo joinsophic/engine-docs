@@ -9,7 +9,12 @@ Track what's new and what's changed in our API. We publish an entry for every us
 Subscribe to updates via the RSS feed at [`/changelog/rss.xml`](https://docs.engine.usesophic.com/changelog/rss.xml).
 
 <Update label="December 2, 2026" description="additions">
-  ## Onboarding applications moved paths, and fee variants can be scoped to a strategy on transaction fees too
+  ## Onboarding applications moved paths, fee variants can be scoped to a strategy on transaction fees too, and expected activity claims drop self-directed trading
+
+  ### Expected activity claims no longer record self-directed trading
+
+  **Changed**
+  - An `expected_activity` claim no longer carries `self_directed`, `self_directed_amount`, or `self_directed_asset_classes`, and `asset_classes` and `annual_transactions` are required again on new versions. Existing claims keep their history: versions already stored stay readable, stripped of the removed fields, and versions with no instruments or trades answer were deleted unless a reviewer had already verified or checked them. You'll see the new shape on [Retrieve a person claim](/api-reference/customers/retrieve-a-person-claim), [List claims for a person](/api-reference/customers/list-claims-for-a-person), and the claim write endpoints.
 
   ### Onboarding applications are served at `/onboarding/applications`
 
