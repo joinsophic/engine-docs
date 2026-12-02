@@ -9,7 +9,7 @@ Submission is synchronous. We validate and either accept (`pending`, awaiting re
 
 ## Request structure
 
-`POST /onboarding-applications` with four top-level fields.
+`POST /onboarding/applications` with four top-level fields.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
@@ -398,21 +398,21 @@ Natural-person evidence (`identity_document`, `proof_of_address`, `selfie`, `boa
 | `withdrawn` | Withdrawn before a decision. |
 
 <Note>
-Post-submission transitions happen in our compliance systems. Poll the application via [`GET /onboarding-applications/{id}`](#retrieving-an-application) for updates.
+Post-submission transitions happen in our compliance systems. Poll the application via [`GET /onboarding/applications/{id}`](#retrieving-an-application) for updates.
 </Note>
 
 ## Retrieving an application
 
-`GET /onboarding-applications/{id}` with the `read` scope. Use it to poll an application after submission; reads have no side effects and are safe to call repeatedly.
+`GET /onboarding/applications/{id}` with the `read` scope. Use it to poll an application after submission; reads have no side effects and are safe to call repeatedly.
 
 ```bash
-curl https://api.joinsophic.com/onboarding-applications/onba_m4k7r9s2 \
+curl https://api.joinsophic.com/onboarding/applications/onba_m4k7r9s2 \
   -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
 ```
 
 | Path parameter | Required | Notes |
 |---|---|---|
-| `id` | yes | The application ID returned by `POST /onboarding-applications`. Format `onba_<suffix>`. |
+| `id` | yes | The application ID returned by `POST /onboarding/applications`. Format `onba_<suffix>`. |
 
 A successful request returns `200 OK` with the same shape as the submission response. `status` and `outcome` reflect the current lifecycle; `application` is the payload exactly as persisted at submission time; we don't re-derive it from the person's current claims or re-run validation.
 
@@ -451,3 +451,4 @@ Unknown or invisible IDs return `404 not_found`:
 ## Errors
 
 Most integration failures are `400 invalid_request` with a precise `detail` pointing at the person, claim, consent, or evidence at fault. See [errors](/docs/onboarding/errors) for the catalogue.
+
