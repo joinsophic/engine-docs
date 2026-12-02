@@ -7071,29 +7071,15 @@
         "description": "How the person expects to use the account.",
         "properties": {
           "annual_transactions": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Annual Transactions"
+            "title": "Annual Transactions",
+            "type": "string"
           },
           "asset_classes": {
-            "anyOf": [
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Asset Classes"
+            "items": {
+              "type": "string"
+            },
+            "title": "Asset Classes",
+            "type": "array"
           },
           "claim_type": {
             "const": "expected_activity",
@@ -7107,45 +7093,13 @@
           "investment_amount": {
             "title": "Investment Amount",
             "type": "string"
-          },
-          "self_directed": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/SelfDirectedTrading"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "self_directed_amount": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/EurAmountBand"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "self_directed_asset_classes": {
-            "anyOf": [
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Self Directed Asset Classes"
           }
         },
         "required": [
           "claim_type",
           "funding_currency",
+          "asset_classes",
+          "annual_transactions",
           "investment_amount"
         ],
         "title": "ExpectedActivityClaimSpec",
@@ -7155,29 +7109,15 @@
         "additionalProperties": false,
         "properties": {
           "annual_transactions": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Annual Transactions"
+            "title": "Annual Transactions",
+            "type": "string"
           },
           "asset_classes": {
-            "anyOf": [
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Asset Classes"
+            "items": {
+              "type": "string"
+            },
+            "title": "Asset Classes",
+            "type": "array"
           },
           "based_on": {
             "anyOf": [
@@ -7223,45 +7163,13 @@
               "crm-update-8812"
             ],
             "title": "Reference"
-          },
-          "self_directed": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/SelfDirectedTrading"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "self_directed_amount": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/EurAmountBand"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "self_directed_asset_classes": {
-            "anyOf": [
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Self Directed Asset Classes"
           }
         },
         "required": [
           "claim_type",
           "funding_currency",
+          "asset_classes",
+          "annual_transactions",
           "investment_amount"
         ],
         "title": "ExpectedActivityClaimWriteRequest",
@@ -7271,29 +7179,15 @@
         "additionalProperties": false,
         "properties": {
           "annual_transactions": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Annual Transactions"
+            "title": "Annual Transactions",
+            "type": "string"
           },
           "asset_classes": {
-            "anyOf": [
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Asset Classes"
+            "items": {
+              "type": "string"
+            },
+            "title": "Asset Classes",
+            "type": "array"
           },
           "claim_type": {
             "const": "expected_activity",
@@ -7322,40 +7216,6 @@
             "title": "Investment Amount",
             "type": "string"
           },
-          "self_directed": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/SelfDirectedTrading"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "self_directed_amount": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/EurAmountBand"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "self_directed_asset_classes": {
-            "anyOf": [
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Self Directed Asset Classes"
-          },
           "status": {
             "description": "The status of the claim (`pending` or `verified`).",
             "enum": [
@@ -7369,6 +7229,8 @@
         "required": [
           "claim_type",
           "funding_currency",
+          "asset_classes",
+          "annual_transactions",
           "investment_amount",
           "id",
           "created_at",
@@ -17453,16 +17315,6 @@
         ],
         "properties": {},
         "title": "ReturnsFlag",
-        "type": "string"
-      },
-      "SelfDirectedTrading": {
-        "enum": [
-          "yes",
-          "no",
-          "not_sure"
-        ],
-        "properties": {},
-        "title": "SelfDirectedTrading",
         "type": "string"
       },
       "SellEstimate": {
