@@ -11,8 +11,8 @@ Subscribe to updates via the RSS feed at [`/changelog/rss.xml`](https://docs.eng
 <Update label="December 2, 2026" description="additions">
   ## Onboarding applications are served at `/onboarding/applications`
 
-  **Changed**
-  - [Submit an onboarding application](/api-reference/onboarding/submit-an-onboarding-application) and [Retrieve an onboarding application](/api-reference/onboarding/retrieve-an-onboarding-application) are now documented at `/onboarding/applications`, with the same request and response. The old `/onboarding-applications` paths keep working on every API version, so existing integrations need no change.
+  **Deprecated**
+  - [Submit an onboarding application](/api-reference/onboarding/submit-an-onboarding-application) and [Retrieve an onboarding application](/api-reference/onboarding/retrieve-an-onboarding-application) are now documented at `/onboarding/applications`, with the same request and response. The old `/onboarding-applications` paths are deprecated: they keep working on every API version, and their responses now carry `Deprecation` and `Link: rel="successor-version"` headers. Existing integrations need no change.
 </Update>
 
 <Update label="November 26, 2026" description="additions">

@@ -8,7 +8,7 @@ An **onboarding application** (`onba_...`) ties [persons](/docs/onboarding/perso
 Submission is synchronous. We validate and either accept (`pending`, awaiting review) or return `400` with a precise explanation.
 
 <Note>
-Applications live at `/onboarding/applications`. Integrations built against the earlier `/onboarding-applications` paths keep working; no change is needed.
+Applications live at `/onboarding/applications`. The earlier `/onboarding-applications` paths are deprecated but keep working on every API version, and we have no plans to remove them. Their responses carry a `Deprecation` header and a `Link` header pointing to the new path. Switch when convenient.
 </Note>
 
 ## Request structure
