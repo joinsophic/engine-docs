@@ -8,7 +8,7 @@ An **onboarding application** (`onba_...`) ties [persons](/docs/onboarding/perso
 Submission is synchronous. We validate and either accept (`pending`, awaiting review) or return `400` with a precise explanation.
 
 <Note>
-This page describes API version `2026-12-01` and later, where applications live at `/onboarding/applications`. If you pin `2026-11-25` or earlier, the old `/onboarding-applications` paths keep working; see [older API versions](#older-api-versions).
+Applications live at `/onboarding/applications`. Integrations built against the earlier `/onboarding-applications` paths keep working; no change is needed.
 </Note>
 
 ## Request structure
@@ -456,6 +456,3 @@ Unknown or invisible IDs return `404 not_found`:
 
 Most integration failures are `400 invalid_request` with a precise `detail` pointing at the person, claim, consent, or evidence at fault. See [errors](/docs/onboarding/errors) for the catalogue.
 
-## Older API versions
-
-Before `2026-12-01`, applications lived at `/onboarding-applications`: `POST /onboarding-applications` to submit and `GET /onboarding-applications/{id}` to read, with the same request and response. Clients pinned to `2026-11-25` or earlier can keep calling those paths. From `2026-12-01` they return `404`, and so does a request without an `Api-Version` header, since it gets the latest version. The new paths work on every version, so you can switch before you move your pin. See [versioning](/api-reference/versioning).
