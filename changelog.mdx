@@ -9,12 +9,7 @@ Track what's new and what's changed in our API. We publish an entry for every us
 Subscribe to updates via the RSS feed at [`/changelog/rss.xml`](https://docs.engine.usesophic.com/changelog/rss.xml).
 
 <Update label="December 2, 2026" description="additions">
-  ## Onboarding applications moved paths, fee variants can be scoped to a strategy on transaction fees too, and expected activity claims drop self-directed trading
-
-  ### Expected activity claims no longer record self-directed trading
-
-  **Changed**
-  - An `expected_activity` claim no longer carries `self_directed`, `self_directed_amount`, or `self_directed_asset_classes`, and `asset_classes` and `annual_transactions` are required again on new versions. Existing claims keep their history: versions already stored stay readable, stripped of the removed fields, and versions with no instruments or trades answer were deleted unless a reviewer had already verified or checked them. You'll see the new shape on [Retrieve a person claim](/api-reference/customers/retrieve-a-person-claim), [List claims for a person](/api-reference/customers/list-claims-for-a-person), and the claim write endpoints.
+  ## Onboarding applications moved paths, and fee variants can be scoped to a strategy on transaction fees too
 
   ### Onboarding applications are served at `/onboarding/applications`
 
@@ -28,27 +23,10 @@ Subscribe to updates via the RSS feed at [`/changelog/rss.xml`](https://docs.eng
 </Update>
 
 <Update label="December 1, 2026" description="additions">
-  ## Expected activity claims distinguish not-asked fields, and pre-verification funding accounts list cleanly
-
-  ### Expected activity claims distinguish not-asked fields from empty answers
-
-  **Changed**
-  - `asset_classes` and `self_directed_asset_classes` on an `expected_activity` claim now come back `null` when the onboarding journey never asked for them; an empty list still means the question was asked and nothing was chosen. Before, an unasked field stored an empty list, so the two cases looked the same on [Retrieve a person claim](/api-reference/customers/retrieve-a-person-claim) and [List claims for a person](/api-reference/customers/list-claims-for-a-person). Claims written before this change keep their stored values.
-
-  ### Funding accounts saved before verification read as unverified
+  ## Funding accounts saved before verification read as unverified
 
   **Fixed**
   - [List funding accounts](/api-reference/payments/list-funding-accounts) no longer fails on accounts saved before we recorded their verification; those accounts now come back with `is_verified: false`.
-</Update>
-
-<Update label="November 30, 2026" description="additions">
-  ## Expected activity claims record self-directed trading, and two fields turn optional
-
-  **Added**
-  - Three optional fields on an `expected_activity` claim: `self_directed` (`yes`, `no`, or `not_sure`: whether the person plans to trade themselves, apart from the managed portfolio), `self_directed_amount` (roughly how much they'd invest themselves, as a EUR amount band), and `self_directed_asset_classes` (what they'd invest in). Write them with [Write a claim value for a person](/api-reference/customers/write-a-claim-value-for-a-person) or [Add a version to a claim](/api-reference/customers/add-a-version-to-a-claim).
-
-  **Changed**
-  - `asset_classes` and `annual_transactions` on an `expected_activity` claim are no longer required, since the advisory journey stopped asking them (the managed portfolio's instruments come from the mandate). `annual_transactions` can come back `null`.
 </Update>
 
 <Update label="November 26, 2026" description="additions">
