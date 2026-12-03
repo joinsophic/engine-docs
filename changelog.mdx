@@ -8,6 +8,13 @@ Track what's new and what's changed in our API. We publish an entry for every us
 
 Subscribe to updates via the RSS feed at [`/changelog/rss.xml`](https://docs.engine.usesophic.com/changelog/rss.xml).
 
+<Update label="December 3, 2026" description="additions">
+  ## Customers provisioned through onboarding are now MiFID retail
+
+  **Changed**
+  - When an onboarding application completes, the customer it creates now carries `mifid_category: "retail"` instead of `null`, since we don't run a categorisation step on your applications. Read it on [Retrieve a customer](/api-reference/customers/retrieve-a-customer).
+</Update>
+
 <Update label="December 2, 2026" description="additions">
   ## Onboarding applications moved paths, and fee variants can be scoped to a strategy on transaction fees too
 
