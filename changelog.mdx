@@ -20,6 +20,11 @@ Subscribe to updates via the RSS feed at [`/changelog/rss.xml`](https://docs.eng
 
   **Fixed**
   - A recurring fee run now books each charge on the portfolio holding the positions it prices, instead of stamping every charge with the account's default portfolio. A managed portfolio's fee no longer shows in the self-directed portfolio's activity, earnings and returns, and the charge collects from that portfolio's residual cash first, as its order fees do.
+
+  ### Fees paid from incoming cash show in the portfolio that owes them
+
+  **Fixed**
+  - When incoming cash (a deposit, sell proceeds, a redemption or a withdrawal's residual) clears an account's due fees, the fee rows now carry the portfolio each charge belongs to instead of one untagged row for the whole payment. A fee paid this way now shows in its own portfolio's activity, where it previously showed in no portfolio's at all. Visible in [List account transactions](/api-reference/activity/list-account-transactions) and the portfolio's activity.
 </Update>
 
 <Update label="December 2, 2026" description="additions">
