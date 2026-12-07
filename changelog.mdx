@@ -13,6 +13,11 @@ Subscribe to updates via the RSS feed at [`/changelog/rss.xml`](https://docs.eng
 
   **Changed**
   - `authority_type` on [List authorities for a person](/api-reference/customers/list-authorities-for-a-person) is always set again: access without legal standing no longer creates an authority, reversing the access-only members the December 6 entry described. Every authority you read carries its legal standing (signatory, power of attorney, trading, owner or joint owner), and you no longer need to handle a `null` here.
+
+  ### Deposit statuses `initiated` and `abandoned` are gone
+
+  **Changed**
+  - `status` on [Retrieve a deposit](/api-reference/payments/retrieve-a-deposit) no longer includes `initiated` or `abandoned`. These described pay-by-bank attempts the customer's bank never approved, which we never returned to you, so nothing you can observe changes: a deposit you retrieve still follows the statuses you know.
 </Update>
 
 <Update label="December 6, 2026" description="additions">
