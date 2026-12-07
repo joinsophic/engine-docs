@@ -9,7 +9,7 @@ Track what's new and what's changed in our API. We publish an entry for every us
 Subscribe to updates via the RSS feed at [`/changelog/rss.xml`](https://docs.engine.usesophic.com/changelog/rss.xml).
 
 <Update label="December 6, 2026" description="additions">
-  ## Onboarding applications separate legal ownership from acting authority, and authorities carry an access role
+  ## Onboarding applications separate legal ownership from acting authority
 
   ### Legal ownership is now its own concept
 
@@ -17,10 +17,7 @@ Subscribe to updates via the RSS feed at [`/changelog/rss.xml`](https://docs.eng
   - New `ownerships` array on [Submit an onboarding application](/api-reference/onboarding/submit-an-onboarding-application): the people who legally own the customer, each a `person` reference with an `is_primary` flag. `authorities` is now optional rather than required, and when you don't pass `ownerships` we derive it from `owner` and `joint_owner` authorities as before, so existing integrations keep working unchanged.
   - New [List legal ownerships for a customer](/api-reference/customers/list-legal-ownerships-for-a-customer) endpoint returns every legal ownership for a customer, primary owner first.
 
-  ### Authorities carry an access role, and access-only members have no authority type
-
-  **Added**
-  - `role` on [List authorities for a person](/api-reference/customers/list-authorities-for-a-person): the access role bundle projected from the authority, one of `owner`, `trader`, `admin`, `accountant` or `viewer`.
+  ### Access-only members have no authority type
 
   **Changed**
   - `authority_type` on [List authorities for a person](/api-reference/customers/list-authorities-for-a-person) can now be `null` for access-only invited members, people who can access the customer without legal standing. Legal standing (signatory, power of attorney, trading, owner or joint owner) reads the same as before.
