@@ -4956,15 +4956,13 @@
       },
       "DepositStatus": {
         "enum": [
-          "initiated",
           "open",
           "pending",
           "held",
           "returning",
           "completed",
           "returned",
-          "cancelled",
-          "abandoned"
+          "cancelled"
         ],
         "properties": {},
         "title": "DepositStatus",
