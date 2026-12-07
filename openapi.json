@@ -4624,15 +4624,8 @@
         "description": "Legal acting authority a person holds on a customer.",
         "properties": {
           "authority_type": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/AuthorityType"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Legal standing (signatory, power of attorney, trading, owner, or joint owner); `null` for legacy access-only authorities with no legal acting standing."
+            "$ref": "#/components/schemas/AuthorityType",
+            "description": "Legal standing (signatory, power of attorney, trading, owner, or joint owner)."
           },
           "created_at": {
             "description": "The timestamp (in [ISO-8601](https://www.iso.org/iso-8601-date-and-time-format.html) format) of when the resource was created.",
