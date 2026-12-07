@@ -4621,7 +4621,7 @@
         "type": "object"
       },
       "CustomerAuthority": {
-        "description": "Acting authority a person holds on a customer.",
+        "description": "Legal acting authority a person holds on a customer.",
         "properties": {
           "authority_type": {
             "anyOf": [
@@ -4632,7 +4632,7 @@
                 "type": "null"
               }
             ],
-            "description": "Optional legal standing (signatory, power of attorney, trading, owner, or joint owner). `null` for access-only invited members."
+            "description": "Legal standing (signatory, power of attorney, trading, owner, or joint owner); `null` for legacy access-only authorities with no legal acting standing."
           },
           "created_at": {
             "description": "The timestamp (in [ISO-8601](https://www.iso.org/iso-8601-date-and-time-format.html) format) of when the resource was created.",
@@ -4718,10 +4718,6 @@
             ],
             "title": "Revoked At"
           },
-          "role": {
-            "$ref": "#/components/schemas/CustomerRole",
-            "description": "Access role bundle projected from this authority."
-          },
           "status": {
             "$ref": "#/components/schemas/AuthorityStatus",
             "description": "Current authority status."
@@ -4732,7 +4728,6 @@
           "modified_at",
           "id",
           "authority_type",
-          "role",
           "status",
           "customer",
           "person",
@@ -4820,18 +4815,6 @@
         ],
         "title": "CustomerOwnership",
         "type": "object"
-      },
-      "CustomerRole": {
-        "enum": [
-          "owner",
-          "trader",
-          "admin",
-          "accountant",
-          "viewer"
-        ],
-        "properties": {},
-        "title": "CustomerRole",
-        "type": "string"
       },
       "CustomerStatus": {
         "enum": [
