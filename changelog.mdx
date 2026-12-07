@@ -8,6 +8,13 @@ Track what's new and what's changed in our API. We publish an entry for every us
 
 Subscribe to updates via the RSS feed at [`/changelog/rss.xml`](https://docs.engine.usesophic.com/changelog/rss.xml).
 
+<Update label="December 7, 2026" description="additions">
+  ## Authorities always carry legal standing
+
+  **Changed**
+  - `authority_type` on [List authorities for a person](/api-reference/customers/list-authorities-for-a-person) is always set again: access without legal standing no longer creates an authority, reversing the access-only members the December 6 entry described. Every authority you read carries its legal standing (signatory, power of attorney, trading, owner or joint owner), and you no longer need to handle a `null` here.
+</Update>
+
 <Update label="December 6, 2026" description="additions">
   ## Onboarding applications separate legal ownership from acting authority
 
