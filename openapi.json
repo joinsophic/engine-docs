@@ -16243,7 +16243,8 @@
           "position_migration_in",
           "book_transfer",
           "portfolio_deposit",
-          "portfolio_withdrawal"
+          "portfolio_withdrawal",
+          "portfolio_order"
         ],
         "properties": {},
         "title": "ReferenceType",
