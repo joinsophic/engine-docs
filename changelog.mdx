@@ -8,6 +8,52 @@ Track what's new and what's changed in our API. We publish an entry for every us
 
 Subscribe to updates via the RSS feed at [`/changelog/rss.xml`](https://docs.engine.usesophic.com/changelog/rss.xml).
 
+<Update label="December 9, 2026" description="additions">
+  ## Sandbox can simulate incoming bank transfers, onboarded accounts open multi-currency, and transactions gain a portfolio order reference type
+
+  ### Sandbox can simulate incoming bank transfers
+
+  **Added**
+  - New `POST /accounts/{account_id}/simulate-transfer` endpoint, available in Sandbox only: it simulates a bank transfer into the account by recording a completed deposit and crediting the amount as settled cash, as if our bank had received the transfer. You pass the amount, currency and the sender's bank details (`owner_name`, `iban`, `bank_code`), and the sender's account is registered as a verified funding account, so you can test withdrawals to it end to end. In Live the route is not served and answers `404`.
+
+  ### Accounts opened through onboarding are always multi-currency
+
+  **Changed**
+  - When an onboarding application completes, the account it opens no longer follows a configured account template. Every account now opens in EUR with additional GBP and USD cash balances, visible on [List cash balances](/api-reference/holdings/list-cash-balances), and lands on the base membership tier's fee bundle.
+
+  ### Transactions can reference a portfolio order
+
+  **Added**
+  - `reference_type` on [List account transactions](/api-reference/activity/list-account-transactions) now includes `portfolio_order`, the basket a managed portfolio's trades belong to. Basket executions still book their child orders as `order` references, so nothing you read today changes; if you validate the enum, accept the new value.
+</Update>
+
+<Update label="December 7, 2026" description="additions">
+  ## Authorities always carry legal standing
+
+  **Changed**
+  - `authority_type` on [List authorities for a person](/api-reference/customers/list-authorities-for-a-person) is always set again: access without legal standing no longer creates an authority, reversing the access-only members the December 6 entry described. Every authority you read carries its legal standing (signatory, power of attorney, trading, owner or joint owner), and you no longer need to handle a `null` here.
+
+  ### Deposit statuses `initiated` and `abandoned` are gone
+
+  **Changed**
+  - `status` on [Retrieve a deposit](/api-reference/payments/retrieve-a-deposit) no longer includes `initiated` or `abandoned`. These described pay-by-bank attempts the customer's bank never approved, which we never returned to you, so nothing you can observe changes: a deposit you retrieve still follows the statuses you know.
+</Update>
+
+<Update label="December 6, 2026" description="additions">
+  ## Onboarding applications separate legal ownership from acting authority
+
+  ### Legal ownership is now its own concept
+
+  **Added**
+  - New `ownerships` array on [Submit an onboarding application](/api-reference/onboarding/submit-an-onboarding-application): the people who legally own the customer, each a `person` reference with an `is_primary` flag. `authorities` is now optional rather than required, and when you don't pass `ownerships` we derive it from `owner` and `joint_owner` authorities as before, so existing integrations keep working unchanged.
+  - New [List legal ownerships for a customer](/api-reference/customers/list-legal-ownerships-for-a-customer) endpoint returns every legal ownership for a customer, primary owner first.
+
+  ### Access-only members have no authority type
+
+  **Changed**
+  - `authority_type` on [List authorities for a person](/api-reference/customers/list-authorities-for-a-person) can now be `null` for access-only invited members, people who can access the customer without legal standing. Legal standing (signatory, power of attorney, trading, owner or joint owner) reads the same as before.
+</Update>
+
 <Update label="December 3, 2026" description="additions">
   ## Customers provisioned through onboarding are now MiFID retail, and recurring fees land on the right portfolio
 
