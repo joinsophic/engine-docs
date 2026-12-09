@@ -9,39 +9,39 @@ Every order moves through a defined set of statuses. Understanding this lifecycl
 
 | Status | Description |
 |---|---|
+| `held` | The order is waiting for an approval before we place it. You'll only see this when an approval policy applies to the customer's orders. |
 | `placed` | We've accepted the order and validated it. It's queued for execution. |
-| `pending` | The order is waiting on a prerequisite before it can be submitted (e.g. a price feed or a pre-trade check). |
 | `executing` | The order has been submitted for execution. |
-| `filled` | The order has been fully executed. Trades have been recorded. |
+| `cancelling` | We've asked the venue to cancel the order and are waiting for it to confirm. |
+| `filled` | Execution has finished, fully or partially, and the trades are recorded. No further trading happens on the order. |
 | `settled` | All trades for this order have been settled. Cash and positions reflect the final state. |
-| `cancelled` | The order was cancelled and won't be executed. |
+| `cancelled` | The order was cancelled and nothing was traded. |
 
 ## State transitions
 
 ```
-placed → pending → executing → filled → settled
-   │         │          │
-   └─────────┴──────────┴──→ cancelled
+held → placed → executing → filled → settled
+  │       │         │
+  │       │     cancelling
+  │       │         │
+  └───────┴─────────┴──→ cancelled
 ```
 
-The typical happy path is `placed` → `pending` → `executing` → `filled` → `settled`. Not every order passes through `pending`; if no prerequisites need to be resolved, the order can move directly from `placed` to `executing`.
+The typical path is `placed` → `executing` → `filled` → `settled`.
 
-An order can be cancelled from `placed`, `pending`, or `executing`, but not after it's been `filled`.
+An order can be cancelled from `held`, `placed`, or `executing`, but not after it's been `filled`. An `executing` order can be cancelled directly or pass through `cancelling` first. A `cancelling` order ends `cancelled` when the venue confirms, goes back to `executing` if the venue refuses, or ends `filled` if it fills before the cancel lands.
 
 ## How an order reaches `settled`
 
 <Steps>
   <Step title="You place the order">
-    You send a `POST` request with the instrument, side, and either `cash_amount` (buy) or `quantity` (sell). We validate the request, check that the instrument is tradable, verify the account has sufficient funds or units, reserve the cash or units, and submit the order for execution. The order starts at `placed`.
-  </Step>
-  <Step title="The order becomes pending (sometimes)">
-    If the order is waiting on a prerequisite (for example, a price feed update or a pre-trade compliance check) it moves to `pending`. Many orders skip this step entirely.
+    You send a `POST` request with the instrument, side, and either `cash_amount` (buy) or `quantity` (sell). We validate the request, check that the instrument is tradable, verify the account has sufficient funds or units, reserve the cash or units, and submit the order for execution. The order starts at `placed`, or at `held` when an approval policy applies, and moves to `placed` once it's approved.
   </Step>
   <Step title="The order starts executing">
     Once submitted to our execution infrastructure, the order moves to `executing`. At this point, the order is actively being worked.
   </Step>
   <Step title="The order fills">
-    When execution completes, the order moves to `filled`. Trades are recorded against the order, and the `traded_quantity` and `traded_notional` fields are updated. For buy orders, a position is created or increased. For sell orders, the position decreases.
+    When execution finishes, fully or partially, the order moves to `filled`. Trades are recorded against the order, and the `traded_quantity` and `traded_notional` fields are updated. For buy orders, a position is created or increased. For sell orders, the position decreases.
   </Step>
   <Step title="The order settles">
     After all trades settle, the order moves to `settled`. This is the final resting state for a successful order. The account's cash balances and positions reflect the settled amounts.
@@ -74,14 +74,13 @@ Your integration should handle both. Don't assume every order will eventually se
 
 ## Webhook events
 
-We fire an event whenever an order changes status. Subscribe to [webhooks](/docs/webhooks/overview) for real-time updates. In the sandbox environment, see [Testing](/docs/orders/testing) for which events each test order produces.
+We fire an event when an order moves to `placed`, `executing`, `filled`, `settled` or `cancelled`. Moves to `held` and `cancelling` don't fire one. Subscribe to [webhooks](/docs/webhooks/overview) for real-time updates. In the sandbox environment, see [Testing](/docs/orders/testing) for which events each test order produces.
 
 | Event | Fired when |
 |---|---|
 | `order.placed` | An order is accepted into the system. |
-| `order.pending` | An order is waiting on a prerequisite. |
 | `order.executing` | An order is submitted for execution. |
-| `order.filled` | An order is fully executed and trades are recorded. |
+| `order.filled` | An order finishes executing and its trades are recorded. |
 | `order.settled` | All trades for an order have settled. |
 | `order.cancelled` | An order is cancelled. |
 

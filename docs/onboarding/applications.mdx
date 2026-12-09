@@ -232,6 +232,8 @@ Earlier versions don't ask for these.
 
 For every other consent, fetch a live document version via [`GET /legal-documents/{legal_document_id}/versions`](/api-reference/legal-documents/list-versions-of-a-legal-document) and pass its ID. The version's document type must equal the `consent_type`; mismatches return `400 invalid_request`.
 
+We load these legal documents into your tenant when we set it up, in each environment. Look them up with [List legal documents](/api-reference/legal-documents/list-legal-documents) rather than hard-coding version IDs, since they differ between Sandbox and Live. If a document type you need isn't listed, contact us.
+
 <Note>
 On a business application, any consent attributed to the legal-entity `owner` is accepted silently and counts for nothing. Missing the required consents on the signatories will still fail the application. Make sure you attribute every consent to a natural `signatory`.
 </Note>
