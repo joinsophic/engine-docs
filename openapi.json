@@ -4621,10 +4621,11 @@
         "type": "object"
       },
       "CustomerAuthority": {
+        "description": "Legal acting authority a person holds on a customer.",
         "properties": {
           "authority_type": {
             "$ref": "#/components/schemas/AuthorityType",
-            "description": "Kind of authority granted."
+            "description": "Legal standing (signatory, power of attorney, trading, owner, or joint owner)."
           },
           "created_at": {
             "description": "The timestamp (in [ISO-8601](https://www.iso.org/iso-8601-date-and-time-format.html) format) of when the resource was created.",
@@ -4727,6 +4728,85 @@
           "revoked_at"
         ],
         "title": "CustomerAuthority",
+        "type": "object"
+      },
+      "CustomerOwnership": {
+        "description": "Legal ownership of a customer by a person.",
+        "properties": {
+          "created_at": {
+            "description": "The timestamp (in [ISO-8601](https://www.iso.org/iso-8601-date-and-time-format.html) format) of when the resource was created.",
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "customer": {
+            "description": "Customer covered by the ownership.",
+            "discriminator": {
+              "mapping": {
+                "business": "#/components/schemas/BusinessCustomer",
+                "individual": "#/components/schemas/IndividualCustomer",
+                "joint": "#/components/schemas/JointCustomer"
+              },
+              "propertyName": "customer_type"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/IndividualCustomer"
+              },
+              {
+                "$ref": "#/components/schemas/JointCustomer"
+              },
+              {
+                "$ref": "#/components/schemas/BusinessCustomer"
+              }
+            ],
+            "title": "Customer"
+          },
+          "id": {
+            "description": "Unique resource identifier.",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_primary": {
+            "description": "Whether this person is the customer's primary legal owner.",
+            "title": "Is Primary",
+            "type": "boolean"
+          },
+          "modified_at": {
+            "description": "The timestamp (in [ISO-8601](https://www.iso.org/iso-8601-date-and-time-format.html) format) of when the resource was last modified.",
+            "format": "date-time",
+            "title": "Modified At",
+            "type": "string"
+          },
+          "person": {
+            "description": "Person legally owning the customer.",
+            "discriminator": {
+              "mapping": {
+                "legal": "#/components/schemas/LegalPerson",
+                "natural": "#/components/schemas/NaturalPerson"
+              },
+              "propertyName": "person_type"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/NaturalPerson"
+              },
+              {
+                "$ref": "#/components/schemas/LegalPerson"
+              }
+            ],
+            "title": "Person"
+          }
+        },
+        "required": [
+          "created_at",
+          "modified_at",
+          "id",
+          "is_primary",
+          "customer",
+          "person"
+        ],
+        "title": "CustomerOwnership",
         "type": "object"
       },
       "CustomerStatus": {
@@ -4876,15 +4956,13 @@
       },
       "DepositStatus": {
         "enum": [
-          "initiated",
           "open",
           "pending",
           "held",
           "returning",
           "completed",
           "returned",
-          "cancelled",
-          "abandoned"
+          "cancelled"
         ],
         "properties": {},
         "title": "DepositStatus",
@@ -12288,6 +12366,26 @@
         "title": "OnboardingEvidenceSpec",
         "type": "object"
       },
+      "OnboardingOwnershipSpec": {
+        "additionalProperties": false,
+        "description": "A person reference representing legal ownership of the customer.",
+        "properties": {
+          "is_primary": {
+            "default": true,
+            "title": "Is Primary",
+            "type": "boolean"
+          },
+          "person": {
+            "title": "Person",
+            "type": "string"
+          }
+        },
+        "required": [
+          "person"
+        ],
+        "title": "OnboardingOwnershipSpec",
+        "type": "object"
+      },
       "OperatingAddressClaimSpec": {
         "additionalProperties": false,
         "description": "Where the business trades (principal place of business).",
@@ -16145,7 +16243,8 @@
           "position_migration_in",
           "book_transfer",
           "portfolio_deposit",
-          "portfolio_withdrawal"
+          "portfolio_withdrawal",
+          "portfolio_order"
         ],
         "properties": {},
         "title": "ReferenceType",
@@ -17709,7 +17808,6 @@
             "items": {
               "$ref": "#/components/schemas/OnboardingAuthoritySpec"
             },
-            "minItems": 1,
             "title": "Authorities",
             "type": "array"
           },
@@ -17732,11 +17830,18 @@
             },
             "title": "Evidence",
             "type": "array"
+          },
+          "ownerships": {
+            "description": "People who legally own the customer.",
+            "items": {
+              "$ref": "#/components/schemas/OnboardingOwnershipSpec"
+            },
+            "title": "Ownerships",
+            "type": "array"
           }
         },
         "required": [
-          "customer_type",
-          "authorities"
+          "customer_type"
         ],
         "title": "SubmitOnboardingApplicationRequest",
         "type": "object"
@@ -20628,6 +20733,60 @@
           }
         ],
         "summary": "List Customer Account Ownerships",
+        "tags": [
+          "customers"
+        ]
+      }
+    },
+    "/customers/{id}/ownerships": {
+      "get": {
+        "description": "Lists every legal ownership for a customer, primary owner first.",
+        "operationId": "list_customer_ownerships_customers__id__ownerships_get",
+        "parameters": [
+          {
+            "description": "The ID of the customer.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "description": "The ID of the customer.",
+              "title": "Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CustomerOwnership"
+                  },
+                  "title": "Response List Customer Ownerships Customers  Id  Ownerships Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Bad Request"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List legal ownerships for a customer",
         "tags": [
           "customers"
         ]
