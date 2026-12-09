@@ -3,30 +3,36 @@ title: Idempotency
 description: Prevent duplicate operations by using idempotency keys.
 ---
 
-<Note>Support for idempotency is currently under development</Note>
+An `Idempotency-Key` header lets you retry a request after a network error without performing
+the operation twice. Today we honour it on these endpoints:
 
-The API supports idempotency to safely retry requests without accidentally performing the
-same operation multiple times. This is especially useful when network errors occur; you
-can retry the request without worrying about duplicate charges, double creations, or
-repeated updates.
+| Endpoint | What a retry with the same key returns |
+|---|---|
+| [Place an order](/api-reference/trading/place-an-order) | The order the first request placed. |
+| [Write a claim value for a person](/api-reference/customers/write-a-claim-value-for-a-person) | The version the first request wrote or confirmed. |
+| [Add a version to a claim](/api-reference/customers/add-a-version-to-a-claim) | The version the first request wrote or confirmed. |
 
-To use idempotency, include an `Idempotency-Key` header with your request. The API stores
-the response for the first request with a given key and returns the same result for any
-subsequent requests using that key **within 24 hours** (after which the key expires and
-can be re-used).
+Every other endpoint ignores the header, so don't rely on it to protect other writes from
+duplicates.
 
 ```bash
-curl -X POST https://api.joinsophic.com/orders \
-  -H "Authorization: Bearer YOUR_API_KEY" \
-  -H "Idempotency-Key: a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+curl -X POST https://api.joinsophic.com/accounts/{account_id}/orders \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: a1b2c3d4-e5f6-7890-abcd-ef1234567890" \
+  -d '{"instrument": "ins_xyz789", "order_type": "market", "side": "buy", "cash_amount": "100.00"}'
 ```
 
-The format of the idempotency key is up to you; we recommend using a UUID or random string
-with sufficient entropy to avoid collisions. Keys can be up to 255 characters long; we
-will reject any request with an `Idempotency-Key` header that is longer than 255 characters.
+The format of the key is up to you; we recommend a UUID or a random string with enough
+entropy to avoid collisions. Keys can be up to 255 characters long, and we reject a longer
+one with `400 idempotency_key_too_long`.
 
-The API saves both successful and failed responses, **including server errors**. If you
-retry a request with the same idempotency key but different parameters (query, body
-and/or headers), the API will return an error to prevent accidental misuse. Keys are only
-stored after validation passes and execution begins, so validation failures can be safely
-retried.
+## Orders
+
+- **A retry within 24 hours** returns the order the key first placed. We don't compare the
+  request body, so use a new key for every new order.
+- **A key first used more than 24 hours ago** returns `409 idempotency_key_expired`. A key
+  never becomes free again: use a new one.
+- **A key already used on a different account** returns `409 idempotency_key_conflict`.
+- **A request that fails validation** doesn't use up its key, so you can fix the request and
+  retry with the same key.

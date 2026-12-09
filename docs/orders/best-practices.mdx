@@ -5,11 +5,7 @@ description: "Recommendations for building a reliable order integration"
 
 ### Use idempotency keys
 
-Network errors can leave you unsure whether an order was placed. Include an [Idempotency-Key](/api-reference/idempotency) header on every `POST /orders` request so you can safely retry without risking duplicate orders.
-
-<Note>
-Idempotency key support for order placement is currently under development. We'll update this guide when it's available.
-</Note>
+Network errors can leave you unsure whether an order was placed. Include an [Idempotency-Key](/api-reference/idempotency) header on every [Place an order](/api-reference/trading/place-an-order) request so you can safely retry without risking duplicate orders. Use a new key for every new order: a retry with the same key returns the original order without checking the request body.
 
 ### Listen to webhooks, don't poll in a loop
 

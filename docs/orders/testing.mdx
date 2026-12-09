@@ -23,7 +23,7 @@ Trigger values must match **exactly**. Use `"5001"`, not `5001` or `"5001.00"`. 
 
 ## Scenario reference
 
-| Scenario | How to trigger | Terminal status | Webhooks |
+| Scenario | How to trigger | Execution result | Webhooks |
 |---|---|---|---|
 | Unfilled cancel | Buy, `cash_amount: "5001"` | `cancelled` | `order.placed` → `order.executing` → `order.cancelled` |
 | Partial fill (40%, buy) | Buy, `cash_amount: "5002"` | `filled` | `order.placed` → `order.executing` → `trade.executed` → `order.filled` |
@@ -32,7 +32,11 @@ Trigger values must match **exactly**. Use `"5001"`, not `5001` or `"5001.00"`. 
 | Partial fill (25%, sell) | Sell, `quantity: "20"`, no `cash_amount` | `filled` | `order.placed` → `order.executing` → `trade.executed` → `order.filled` |
 | Default full fill | Any other valid order | `filled` | `order.placed` → `order.executing` → `trade.executed` → `order.filled` |
 
-Some orders pass through `pending` before `executing`; many skip `pending` entirely. See the [order lifecycle](/docs/orders/lifecycle) for status definitions and the full webhook list.
+`filled` isn't the end of the order: every filled order goes on to settle. See [Settlement](#settlement) below, and the [order lifecycle](/docs/orders/lifecycle) for status definitions and the full webhook list.
+
+## Settlement
+
+Sandbox trades settle on the day they execute, and we run settlement every 10 minutes, so a filled order usually reaches `settled` within about 20 minutes. You'll get `trade.settled` for each trade, then `order.settled`. Cancelled orders never settle.
 
 ## Partial fills
 
