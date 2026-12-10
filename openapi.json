@@ -17801,6 +17801,66 @@
         "title": "SignedUpload",
         "type": "object"
       },
+      "SimulateTransferRequest": {
+        "properties": {
+          "amount": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "Positive transfer amount with up to two decimal places.",
+            "examples": [
+              "1000.00"
+            ],
+            "title": "Amount"
+          },
+          "bank_code": {
+            "description": "SWIFT/BIC code of the sender's bank.",
+            "examples": [
+              "BCYPCY2N"
+            ],
+            "minLength": 1,
+            "title": "Bank Code",
+            "type": "string"
+          },
+          "currency": {
+            "$ref": "#/components/schemas/Currency",
+            "description": "Supported account currency the transfer is made in."
+          },
+          "iban": {
+            "description": "IBAN of the sender's bank account.",
+            "examples": [
+              "CY17002001280000001200527600"
+            ],
+            "minLength": 1,
+            "title": "Iban",
+            "type": "string"
+          },
+          "owner_name": {
+            "description": "Name on the sender's bank account. The sender's account is registered as a verified funding account once the deposit completes.",
+            "examples": [
+              "Ada Lovelace"
+            ],
+            "minLength": 1,
+            "title": "Owner Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "amount",
+          "currency",
+          "owner_name",
+          "iban",
+          "bank_code"
+        ],
+        "title": "SimulateTransferRequest",
+        "type": "object"
+      },
       "SubmitOnboardingApplicationRequest": {
         "properties": {
           "authorities": {
@@ -20039,6 +20099,64 @@
         "summary": "Retrieve Account Returns (MWRR / TWRR)",
         "tags": [
           "performance"
+        ]
+      }
+    },
+    "/accounts/{account_id}/simulate-transfer": {
+      "post": {
+        "description": "Sandbox only. Simulates a bank transfer into the account: we record a completed deposit and credit the amount as settled cash, as if our bank had received the transfer. The sender's bank account is registered as a verified funding account, so you can test withdrawals to it. Not available in Live, where it answers 404.",
+        "operationId": "simulate_transfer_accounts__account_id__simulate_transfer_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "account_id",
+            "required": true,
+            "schema": {
+              "title": "Account Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SimulateTransferRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Deposit"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Bad Request"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Simulate an incoming transfer",
+        "tags": [
+          "payments"
         ]
       }
     },
