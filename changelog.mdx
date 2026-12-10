@@ -8,6 +8,13 @@ Track what's new and what's changed in our API. We publish an entry for every us
 
 Subscribe to updates via the RSS feed at [`/changelog/rss.xml`](https://docs.engine.usesophic.com/changelog/rss.xml).
 
+<Update label="December 10, 2026" description="additions">
+  ## The permissions list matches what your actor can call
+
+  **Fixed**
+  - [List current actor permissions](/api-reference/identity/list-current-actor-permissions) no longer returns permissions your actor is restricted from. Enforcement already rejected those calls; the list now agrees with it, so every permission you read is one you can use.
+</Update>
+
 <Update label="December 9, 2026" description="additions">
   ## Sandbox can simulate incoming bank transfers, onboarded accounts open multi-currency, and transactions gain a portfolio order reference type
 
