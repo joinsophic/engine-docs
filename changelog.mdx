@@ -13,10 +13,15 @@ Subscribe to updates via the RSS feed at [`/changelog/rss.xml`](https://docs.eng
 
   **Fixed**
   - [List current actor permissions](/api-reference/identity/list-current-actor-permissions) no longer returns permissions your actor is restricted from. Enforcement already rejected those calls; the list now agrees with it, so every permission you read is one you can use.
+
+  ### Transaction reference types list only what a transaction can reference
+
+  **Changed**
+  - `reference_type` on [List account transactions](/api-reference/activity/list-account-transactions) no longer lists `portfolio_deposit`, `portfolio_withdrawal` or `portfolio_order`. Those belong to managed portfolios, which don't exist in your tenant, so no transaction you read ever carried them; the spec now matches. If you validate the enum, you can drop them.
 </Update>
 
 <Update label="December 9, 2026" description="additions">
-  ## Sandbox can simulate incoming bank transfers, onboarded accounts open multi-currency, and transactions gain a portfolio order reference type
+  ## Sandbox can simulate incoming bank transfers, and onboarded accounts open multi-currency
 
   ### Sandbox can simulate incoming bank transfers
 
@@ -27,11 +32,6 @@ Subscribe to updates via the RSS feed at [`/changelog/rss.xml`](https://docs.eng
 
   **Changed**
   - When an onboarding application completes, the account it opens no longer follows a configured account template. Every account now opens in EUR with additional GBP and USD cash balances, visible on [List cash balances](/api-reference/holdings/list-cash-balances), and lands on the base membership tier's fee bundle.
-
-  ### Transactions can reference a portfolio order
-
-  **Added**
-  - `reference_type` on [List account transactions](/api-reference/activity/list-account-transactions) now includes `portfolio_order`, the basket a managed portfolio's trades belong to. Basket executions still book their child orders as `order` references, so nothing you read today changes; if you validate the enum, accept the new value.
 </Update>
 
 <Update label="December 7, 2026" description="additions">
