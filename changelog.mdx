@@ -13,6 +13,16 @@ Subscribe to updates via the RSS feed at [`/changelog/rss.xml`](https://docs.eng
 
   **Fixed**
   - [List current actor permissions](/api-reference/identity/list-current-actor-permissions) no longer returns permissions your actor is restricted from. Enforcement already rejected those calls; the list now agrees with it, so every permission you read is one you can use.
+
+  ### Sandbox onboarding applications need no manual compliance decision
+
+  **Added**
+  - In Sandbox, when an application pushes a person to compliance review for the first time, we now approve that review automatically, and the application continues through verification and provisioning without a manual compliance decision. Live is unchanged.
+
+  ### Joint and business applications no longer require customer-type agreements
+
+  **Changed**
+  - [Submit an onboarding application](/api-reference/onboarding/submit-an-onboarding-application) no longer requires owners of a joint application to consent to the joint account agreement, or signatories of a business application to consent to the corporate client agreement, on any API version. Applications missing only one of those consents no longer return `400`. Both consents are still accepted, and both document types can still appear in [List legal documents](/api-reference/legal-documents/list-legal-documents).
 </Update>
 
 <Update label="December 9, 2026" description="additions">
