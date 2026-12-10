@@ -13,11 +13,6 @@ Subscribe to updates via the RSS feed at [`/changelog/rss.xml`](https://docs.eng
 
   **Fixed**
   - [List current actor permissions](/api-reference/identity/list-current-actor-permissions) no longer returns permissions your actor is restricted from. Enforcement already rejected those calls; the list now agrees with it, so every permission you read is one you can use.
-
-  ### Transaction reference types list only what a transaction can reference
-
-  **Changed**
-  - `reference_type` on [List account transactions](/api-reference/activity/list-account-transactions) no longer lists `portfolio_deposit`, `portfolio_withdrawal` or `portfolio_order`. Those belong to managed portfolios, which don't exist in your tenant, so no transaction you read ever carried them; the spec now matches. If you validate the enum, you can drop them.
 </Update>
 
 <Update label="December 9, 2026" description="additions">
