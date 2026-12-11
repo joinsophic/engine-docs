@@ -8,11 +8,28 @@ Track what's new and what's changed in our API. We publish an entry for every us
 
 Subscribe to updates via the RSS feed at [`/changelog/rss.xml`](https://docs.engine.usesophic.com/changelog/rss.xml).
 
+<Update label="December 11, 2026" description="additions">
+  ## Token responses are marked uncacheable
+
+  **Fixed**
+  - [Issue an OAuth token](/api-reference/auth/issue-an-oauth-token) now returns `Cache-Control: no-store` and `Pragma: no-cache` on a successful response, as RFC 6749 requires, so no browser or proxy keeps a copy of your token. The token payload itself is unchanged.
+</Update>
+
 <Update label="December 10, 2026" description="additions">
   ## The permissions list matches what your actor can call
 
   **Fixed**
   - [List current actor permissions](/api-reference/identity/list-current-actor-permissions) no longer returns permissions your actor is restricted from. Enforcement already rejected those calls; the list now agrees with it, so every permission you read is one you can use.
+
+  ### Sandbox onboarding applications need no manual compliance decision
+
+  **Added**
+  - In Sandbox, when an application pushes a person to compliance review for the first time, we now approve that review automatically, and the application continues through verification and provisioning without a manual compliance decision. Live is unchanged.
+
+  ### Joint and business applications no longer require customer-type agreements
+
+  **Changed**
+  - [Submit an onboarding application](/api-reference/onboarding/submit-an-onboarding-application) no longer requires owners of a joint application to consent to the joint account agreement, or signatories of a business application to consent to the corporate client agreement, on any API version. Applications missing only one of those consents no longer return `400`. Both consents are still accepted, and both document types can still appear in [List legal documents](/api-reference/legal-documents/list-legal-documents).
 </Update>
 
 <Update label="December 9, 2026" description="additions">
