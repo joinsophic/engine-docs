@@ -373,7 +373,9 @@ Natural-person evidence (`identity_document`, `proof_of_address`, `selfie`, `boa
     "evidence": [
       {"person": "per_ada", "evidence_type": "identity_document", "document_type": "passport", "file": "fil_passport"}
     ]
-  }
+  },
+  "customer": null,
+  "account": null
 }
 ```
 
@@ -384,24 +386,30 @@ Natural-person evidence (`identity_document`, `proof_of_address`, `selfie`, `boa
 | `status` | Always `pending` on submission. |
 | `outcome` | Always `null` on submission. Populated once terminal. |
 | `application` | The submitted payload, stored as-is. |
+| `customer` | The ID of the customer the approval opened. `null` until the application is approved. |
+| `account` | The ID of the account the approval opened. `null` until the application is approved. |
 
 ### Application statuses and outcomes
 
 | `status` | Meaning |
 |---|---|
-| `pending` | Queued for compliance review. |
-| `processing` | Under active review. |
+| `pending` | Received, but not yet sent for compliance checks. |
+| `processing` | With compliance: we're verifying the persons on it. |
 | `completed` | Terminal. Check `outcome`. |
 
 | `outcome` | Meaning |
 |---|---|
-| `approved` | Approved; we provision the customer and accounts automatically. |
-| `rejected` | Rejected. |
-| `withdrawn` | Withdrawn before a decision. |
+| `approved` | Approved. We've opened the customer and its account, and `customer` and `account` hold their IDs. |
 
 <Note>
-Post-submission transitions happen in our compliance systems. Poll the application via [`GET /onboarding/applications/{id}`](#retrieving-an-application) for updates.
+The `outcome` enum also lists `rejected`, `expired` and `withdrawn`. Applications you submit through the API never end with any of them. If compliance rejects a person on an application, it stays in `processing` and is resolved manually.
 </Note>
+
+### Finding the customer and account
+
+Once an application is `completed` with outcome `approved`, its `customer` and `account` fields hold the IDs of what we opened. Use them with [`GET /customers/{id}`](/api-reference/customers/retrieve-a-customer) and [`GET /accounts/{id}`](/api-reference/accounts/retrieve-an-account), then [fund the account](/docs/funding/overview).
+
+We send [`onboarding_application.completed`](/docs/webhooks/events) when an application is approved. The event carries only the application's ID, so fetch it with [`GET /onboarding/applications/{id}`](#retrieving-an-application) to read its `customer` and `account`. A compliance officer may review the application first, so it can take a while to arrive.
 
 ## Retrieving an application
 
@@ -437,7 +445,9 @@ A successful request returns `200 OK` with the same shape as the submission resp
     "evidence": [
       {"person": "per_ada", "evidence_type": "identity_document", "document_type": "passport", "file": "fil_passport"}
     ]
-  }
+  },
+  "customer": null,
+  "account": null
 }
 ```
 

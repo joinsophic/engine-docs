@@ -53,6 +53,12 @@
 						]
 					},
 					{
+						"group": "Funding",
+						"pages": [
+							"docs/funding/overview"
+						]
+					},
+					{
 						"group": "Orders",
 						"pages": [
 							"docs/orders/overview",
