@@ -1,0 +1,104 @@
+---
+title: Funding and Withdrawals
+description: "Put cash into an account with a deposit, track it, and withdraw to the customer's bank account"
+---
+
+An account needs cash before it can buy anything. This page shows how to fund an account with a deposit, how to fund one in Sandbox, how to follow deposits and withdrawals, and how to withdraw cash back to the customer's bank account.
+
+## Funding an account
+
+You fund an account in two steps: you create a deposit, and the customer sends a bank transfer that we match to it.
+
+<Steps>
+  <Step title="Create a deposit">
+    Send [`POST /accounts/{account_id}/deposits`](/api-reference/payments/create-a-deposit) with the `write` scope:
+
+    ```bash
+    curl -X POST https://api.joinsophic.com/accounts/acc_9c2f/deposits \
+      -H "Authorization: Bearer YOUR_ACCESS_TOKEN" \
+      -H "Content-Type: application/json" \
+      -d '{"amount": "1000.00", "currency": "EUR"}'
+    ```
+
+    The deposit starts `open`. Its `payment_reference` is how we'll recognise the transfer: pass your own, or leave it out and we'll generate one.
+  </Step>
+  <Step title="The customer sends the transfer">
+    The customer sends the amount by bank transfer to the bank details we've shared with you, quoting the deposit's `payment_reference`.
+  </Step>
+  <Step title="We match and credit it">
+    When the transfer arrives, we match it to the deposit by its reference, run our checks, and credit the account. The deposit ends `completed` and we send `deposit.completed`. From then on the cash counts towards the account's buying power.
+  </Step>
+</Steps>
+
+<Note>
+Set `request_advance` to `true` to credit the amount as unsettled cash straight away, before the transfer arrives. Advances need to be enabled for your tenant; otherwise the request answers `403 deposit_advance_forbidden`.
+</Note>
+
+The first transfer from a bank account also registers that account as one of the account's funding accounts. List them with [`GET /accounts/{account_id}/funding-accounts`](/api-reference/payments/list-funding-accounts); you'll need one to [withdraw](#withdrawing-cash).
+
+## Funding an account in Sandbox
+
+No real bank transfers reach Sandbox, so a deposit you create there stays `open`. Use [`POST /accounts/{account_id}/simulate-transfer`](/api-reference/payments/simulate-an-incoming-transfer) instead: it records a completed deposit and credits the amount as settled cash, as if our bank had received the transfer.
+
+```bash
+curl -X POST https://api.sandbox.joinsophic.com/accounts/acc_9c2f/simulate-transfer \
+  -H "Authorization: Bearer YOUR_SANDBOX_ACCESS_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "amount": "1000.00",
+    "currency": "EUR",
+    "owner_name": "Ada Lovelace",
+    "iban": "CY17002001280000001200527600",
+    "bank_code": "BCYPCY2N"
+  }'
+```
+
+The sender's bank details become a funding account on the account, so you can test withdrawals to it straight away. In Live the route answers `404`.
+
+## Deposit statuses
+
+| Status | Meaning |
+|---|---|
+| `open` | Waiting for the customer's transfer. |
+| `pending` | The transfer arrived and we're checking it before crediting anything. |
+| `held` | A check stopped the funds short of the account. Our operations team will release them or send them back. |
+| `returning` | We're sending the funds back to the payer. |
+| `completed` | Terminal. The funds are credited to the account. |
+| `returned` | Terminal. The funds went back to the payer, and nothing was credited. |
+| `cancelled` | Terminal. The transfer never arrived, and nothing was credited. |
+
+## Withdrawing cash
+
+Send [`POST /accounts/{account_id}/withdrawals`](/api-reference/payments/create-a-withdrawal) with the amount, the currency, and one of the account's funding accounts:
+
+```bash
+curl -X POST https://api.joinsophic.com/accounts/acc_9c2f/withdrawals \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"amount": "250.00", "currency": "EUR", "funding_account": "fa_7d1e"}'
+```
+
+We debit the cash and accept the withdrawal straight away: it comes back `completed` and we send `withdrawal.completed`. Our team then pays the amount out to the funding account. You can withdraw only free settled cash in the withdrawal's currency.
+
+| Error | When |
+|---|---|
+| `400 insufficient_funds` | The account doesn't have enough free settled cash in that currency. `context` carries what's `available`. |
+| `400 currency_not_supported` | The account doesn't hold that currency. |
+| `400` on `funding_account` | The funding account doesn't exist, or isn't registered on this account. |
+| `403 withdrawal_forbidden` | The account can't withdraw, for example because it's suspended. |
+
+## Following deposits and withdrawals
+
+We send these [webhook events](/docs/webhooks/events):
+
+| Event | When |
+|---|---|
+| `deposit.created` | A deposit is created, before any funds are credited. |
+| `deposit.completed` | The funds are credited to the account. |
+| `deposit.returned` | The funds went back to the payer. |
+| `deposit.cancelled` | The deposit closed without any funds credited. |
+| `withdrawal.completed` | A withdrawal is accepted and its cash debited. |
+
+Each event carries the deposit's or withdrawal's ID. Fetch the current state with [`GET /accounts/{account_id}/deposits/{deposit_id}`](/api-reference/payments/retrieve-a-deposit) or [`GET /accounts/{account_id}/withdrawals/{withdrawal_id}`](/api-reference/payments/retrieve-a-withdrawal).
+
+To see everything on an account, `GET /accounts/{account_id}/deposits` and `GET /accounts/{account_id}/withdrawals` list its deposits and withdrawals, newest first.
