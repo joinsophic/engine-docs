@@ -52,13 +52,13 @@ An order can be cancelled from `held`, `placed`, or `executing`, but not after i
 
 An order can be cancelled at any point before it fills:
 
-- **By you**: You can cancel a limit order while its `is_cancellable` is `true` (see [cancelling a limit order](#cancelling-a-limit-order)).
+- **By you**: You can cancel an order while its `is_cancellable` is `true` (see [cancelling an order](#cancelling-an-order)).
 - **By the system**: We'll cancel an order if validation fails during processing (e.g. the instrument stops trading, or the account is suspended), or if execution fails for a reason that can't be retried.
 - **By our operations team**: When needed, for example on a venue issue.
 
 When an order is cancelled, any reserved cash or units are released back to the account, and we send the `order.cancelled` webhook event.
 
-### Cancelling a limit order
+### Cancelling an order
 
 Send `POST /accounts/{account_id}/orders/{order_id}/cancel` with the `write` scope. It needs no body.
 
@@ -67,9 +67,9 @@ curl -X POST https://api.joinsophic.com/accounts/acc_9c2f/orders/ord_4h8k/cancel
   -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
 ```
 
-You can cancel only a limit order whose `is_cancellable` is `true`: one in a cancellable phase with no fills. Market orders can't be cancelled, and anything else answers `400 order_cancel_forbidden`.
+You can cancel an order whose `is_cancellable` is `true`: a limit order in a cancellable phase with no fills, or a market order with no fills that we haven't yet sent for execution. Anything else answers `400 order_cancel_forbidden`.
 
-The response is the order. If it hadn't reached the venue yet, it comes back `cancelled`. If it's already live at the venue, it comes back `cancelling` while we wait for the venue, and then ends `cancelled` (with the `order.cancelled` webhook), or `filled` if it filled before the cancel landed.
+The response is the order. If it hadn't reached the venue yet, it comes back `cancelled`. If a limit order is already live at the venue, it comes back `cancelling` while we wait for the venue, and then ends `cancelled` (with the `order.cancelled` webhook), or `filled` if it filled before the cancel landed.
 
 ## Terminal states
 
