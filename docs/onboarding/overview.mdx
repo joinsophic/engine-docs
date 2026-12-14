@@ -98,7 +98,7 @@ Individual end-to-end. For a business, create a person for the legal entity plus
     ```
   </Step>
   <Step title="Wait for compliance review">
-    You'll get back `status` `pending` with no `outcome` yet. Poll [`GET /onboarding/applications/{id}`](/docs/onboarding/applications#retrieving-an-application) for updates; the customer and accounts appear once compliance approves.
+    You'll get back `status` `pending` with no `outcome` yet. We send `onboarding_application.completed` once it's approved or rejected; fetch it then with [`GET /onboarding/applications/{id}`](/docs/onboarding/applications#retrieving-an-application). Once compliance approves, its `customer` and `account` fields hold the IDs of what we opened (see [finding the customer and account](/docs/onboarding/applications#finding-the-customer-and-account)).
   </Step>
 </Steps>
 
