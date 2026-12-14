@@ -400,17 +400,16 @@ Natural-person evidence (`identity_document`, `proof_of_address`, `selfie`, `boa
 | `outcome` | Meaning |
 |---|---|
 | `approved` | Approved. We've opened the customer and its account, and `customer` and `account` hold their IDs. |
-| `rejected` | Compliance rejected a person on the application. Nothing was opened. |
 
 <Note>
-The `outcome` enum also lists `expired` and `withdrawn`. Applications you submit through the API never end with either.
+The `outcome` enum also lists `rejected`, `expired` and `withdrawn`. Applications you submit through the API never end with any of them. If compliance rejects a person on an application, it stays in `processing` and is resolved manually.
 </Note>
 
 ### Finding the customer and account
 
 Once an application is `completed` with outcome `approved`, its `customer` and `account` fields hold the IDs of what we opened. Use them with [`GET /customers/{id}`](/api-reference/customers/retrieve-a-customer) and [`GET /accounts/{id}`](/api-reference/accounts/retrieve-an-account), then [fund the account](/docs/funding/overview).
 
-We send [`onboarding_application.completed`](/docs/webhooks/events) when an application is approved or rejected. The event carries only the application's ID, so fetch it with [`GET /onboarding/applications/{id}`](#retrieving-an-application) to read its `outcome`, `customer` and `account`. A compliance officer may review the application first, so it can take a while to arrive.
+We send [`onboarding_application.completed`](/docs/webhooks/events) when an application is approved. The event carries only the application's ID, so fetch it with [`GET /onboarding/applications/{id}`](#retrieving-an-application) to read its `customer` and `account`. A compliance officer may review the application first, so it can take a while to arrive.
 
 ## Retrieving an application
 
