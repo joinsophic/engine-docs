@@ -12203,6 +12203,18 @@
       },
       "OnboardingApplicationResponse": {
         "properties": {
+          "account": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The ID of the account the application opened. `null` until the application is approved.",
+            "title": "Account"
+          },
           "application": {
             "additionalProperties": true,
             "description": "Submitted application data.",
@@ -12214,6 +12226,18 @@
             "format": "date-time",
             "title": "Created At",
             "type": "string"
+          },
+          "customer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The ID of the customer the application opened. `null` until the application is approved.",
+            "title": "Customer"
           },
           "customer_type": {
             "$ref": "#/components/schemas/CustomerType",
@@ -12827,7 +12851,7 @@
             "title": "Instrument"
           },
           "is_cancellable": {
-            "description": "Whether the order can be cancelled now; true only for limit orders in a cancellable phase with no fills.",
+            "description": "Whether the order can be cancelled now: a limit order in a cancellable phase with no fills, or a standalone market order with no fills, still waiting to be sent for execution.",
             "title": "Is Cancellable",
             "type": "boolean"
           },
@@ -19241,6 +19265,56 @@
       }
     },
     "/accounts/{account_id}/deposits": {
+      "get": {
+        "description": "Retrieve all deposits on the account, newest first.",
+        "operationId": "list_deposits_accounts__account_id__deposits_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "account_id",
+            "required": true,
+            "schema": {
+              "title": "Account Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Deposit"
+                  },
+                  "title": "Response List Deposits Accounts  Account Id  Deposits Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Bad Request"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List deposits",
+        "tags": [
+          "payments"
+        ]
+      },
       "post": {
         "description": "Create a deposit, funded by bank transfer. The deposit amount can be optionally advanced, to increase the account's buying power before the deposit is funded.",
         "operationId": "create_deposit_accounts__account_id__deposits_post",
@@ -19864,6 +19938,63 @@
         ]
       }
     },
+    "/accounts/{account_id}/orders/{order_id}/cancel": {
+      "post": {
+        "description": "Cancels an order whose `is_cancellable` is true: a limit order in a cancellable phase with no fills, or a standalone market order with no fills, still waiting to be sent for execution. If a limit order is already live at the venue, the cancel is sent to the venue and the order is returned in the `cancelling` state; the `order.cancelled` webhook confirms it.",
+        "operationId": "cancel_order_accounts__account_id__orders__order_id__cancel_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "account_id",
+            "required": true,
+            "schema": {
+              "title": "Account Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "order_id",
+            "required": true,
+            "schema": {
+              "title": "Order Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Order"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Bad Request"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Cancel an order",
+        "tags": [
+          "trading"
+        ]
+      }
+    },
     "/accounts/{account_id}/pending-orders": {
       "get": {
         "description": "Retrieve all orders associated with the given account that are pending execution.",
@@ -20343,6 +20474,56 @@
       }
     },
     "/accounts/{account_id}/withdrawals": {
+      "get": {
+        "description": "Retrieve all withdrawals from the account, newest first.",
+        "operationId": "list_withdrawals_accounts__account_id__withdrawals_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "account_id",
+            "required": true,
+            "schema": {
+              "title": "Account Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Withdrawal"
+                  },
+                  "title": "Response List Withdrawals Accounts  Account Id  Withdrawals Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Bad Request"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List withdrawals",
+        "tags": [
+          "payments"
+        ]
+      },
       "post": {
         "description": "Initiates a withdrawal of cash out of the account.",
         "operationId": "create_withdrawal_accounts__account_id__withdrawals_post",

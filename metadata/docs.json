@@ -246,7 +246,7 @@
       "detail": "Withdrawals are not enabled for this account."
     }
   ],
-  "openapi_sha256": "27f8d88dcf62da94fd5a4dface4b450fabbed7f6d8f3a06bbde96ae887714e5a",
+  "openapi_sha256": "761d739097176247dc7ae086b1e7d372d6813b76e7c3e340e87172774cffa277",
   "schema_version": 1,
   "webhook_events": [
     {
@@ -283,6 +283,31 @@
       "description": "A customer profile is permanently closed.",
       "name": "customer.closed",
       "resource_type": "customer"
+    },
+    {
+      "description": "A deposit is cancelled without any funds credited.",
+      "name": "deposit.cancelled",
+      "resource_type": "deposit"
+    },
+    {
+      "description": "A deposit is completed and its funds credited to the account.",
+      "name": "deposit.completed",
+      "resource_type": "deposit"
+    },
+    {
+      "description": "A new deposit is created.",
+      "name": "deposit.created",
+      "resource_type": "deposit"
+    },
+    {
+      "description": "A deposit's funds are sent back to the payer.",
+      "name": "deposit.returned",
+      "resource_type": "deposit"
+    },
+    {
+      "description": "An onboarding application is approved.",
+      "name": "onboarding_application.completed",
+      "resource_type": "onboarding_application"
     },
     {
       "description": "An order is cancelled.",
@@ -338,6 +363,11 @@
       "description": "A trade is settled.",
       "name": "trade.settled",
       "resource_type": "trade"
+    },
+    {
+      "description": "A withdrawal is accepted and its funds debited from the account.",
+      "name": "withdrawal.completed",
+      "resource_type": "withdrawal"
     }
   ]
 }
