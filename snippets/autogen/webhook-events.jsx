@@ -37,6 +37,31 @@ export const webhookEvents = [
     "description": "A customer profile is permanently closed."
   },
   {
+    "name": "deposit.cancelled",
+    "resource_type": "deposit",
+    "description": "A deposit is cancelled without any funds credited."
+  },
+  {
+    "name": "deposit.completed",
+    "resource_type": "deposit",
+    "description": "A deposit is completed and its funds credited to the account."
+  },
+  {
+    "name": "deposit.created",
+    "resource_type": "deposit",
+    "description": "A new deposit is created."
+  },
+  {
+    "name": "deposit.returned",
+    "resource_type": "deposit",
+    "description": "A deposit's funds are sent back to the payer."
+  },
+  {
+    "name": "onboarding_application.completed",
+    "resource_type": "onboarding_application",
+    "description": "An onboarding application is approved."
+  },
+  {
     "name": "order.cancelled",
     "resource_type": "order",
     "description": "An order is cancelled."
@@ -90,5 +115,10 @@ export const webhookEvents = [
     "name": "trade.settled",
     "resource_type": "trade",
     "description": "A trade is settled."
+  },
+  {
+    "name": "withdrawal.completed",
+    "resource_type": "withdrawal",
+    "description": "A withdrawal is accepted and its funds debited from the account."
   }
 ];
