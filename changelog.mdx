@@ -21,6 +21,8 @@ Subscribe to updates via the RSS feed at [`/changelog/rss.xml`](https://docs.eng
 
   **Added**
   - New [Cancel an order](/api-reference/trading/cancel-an-order) endpoint: `POST /accounts/{account_id}/orders/{order_id}/cancel` cancels any order whose `is_cancellable` is true. A limit order already live at the venue comes back in the `cancelling` state, and the `order.cancelled` webhook confirms the cancel; cancelling any other order returns `400` with `order_cancel_forbidden`.
+
+  **Changed**
   - `is_cancellable` on [Retrieve an order](/api-reference/trading/retrieve-an-order) now also covers a standalone market order with no fills that's still waiting to be sent for execution, so you can cancel it before it reaches the venue.
 
   ### Deposit, withdrawal and onboarding webhooks
@@ -33,11 +35,6 @@ Subscribe to updates via the RSS feed at [`/changelog/rss.xml`](https://docs.eng
 
   **Added**
   - [Retrieve an onboarding application](/api-reference/onboarding/retrieve-an-onboarding-application) now carries `customer` and `account`: the IDs of the customer and account the application opened. Both are `null` until the application is approved.
-
-  ### Compliance rejections no longer reject open applications
-
-  **Changed**
-  - When a person's compliance check is rejected, an open application you submitted through the API is no longer rejected along with it. The application stays open, so you can read its status and act on it instead of finding it closed.
 </Update>
 
 <Update label="December 11, 2026" description="additions">
