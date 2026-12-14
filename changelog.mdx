@@ -8,6 +8,38 @@ Track what's new and what's changed in our API. We publish an entry for every us
 
 Subscribe to updates via the RSS feed at [`/changelog/rss.xml`](https://docs.engine.usesophic.com/changelog/rss.xml).
 
+<Update label="December 14, 2026" description="additions">
+  ## List deposits and withdrawals, cancel orders, and follow it all over webhooks
+
+  ### List deposits and withdrawals
+
+  **Added**
+  - New [List deposits](/api-reference/payments/list-deposits) endpoint returns every deposit on an account, newest first.
+  - New [List withdrawals](/api-reference/payments/list-withdrawals) endpoint returns every withdrawal from an account, newest first, with the funding account each withdrawal pays out to.
+
+  ### Cancel an order
+
+  **Added**
+  - New [Cancel an order](/api-reference/trading/cancel-an-order) endpoint: `POST /accounts/{account_id}/orders/{order_id}/cancel` cancels any order whose `is_cancellable` is true. A limit order already live at the venue comes back in the `cancelling` state, and the `order.cancelled` webhook confirms the cancel; cancelling any other order returns `400` with `order_cancel_forbidden`.
+  - `is_cancellable` on [Retrieve an order](/api-reference/trading/retrieve-an-order) now also covers a standalone market order with no fills that's still waiting to be sent for execution, so you can cancel it before it reaches the venue.
+
+  ### Deposit, withdrawal and onboarding webhooks
+
+  **Added**
+  - New webhook events (see [Webhook events](/docs/webhooks/events)): `deposit.created` when a deposit is created, `deposit.completed` when its funds are credited, `deposit.cancelled` when it's cancelled without any funds credited, `deposit.returned` when its funds are sent back to the payer, and `withdrawal.completed` when a withdrawal is accepted and its funds debited.
+  - New `onboarding_application.completed` webhook fires when an onboarding application is approved, so you can provision your side without polling. It fires on approval only.
+
+  ### Approved applications name the customer and account they opened
+
+  **Added**
+  - [Retrieve an onboarding application](/api-reference/onboarding/retrieve-an-onboarding-application) now carries `customer` and `account`: the IDs of the customer and account the application opened. Both are `null` until the application is approved.
+
+  ### Compliance rejections no longer reject open applications
+
+  **Changed**
+  - When a person's compliance check is rejected, an open application you submitted through the API is no longer rejected along with it. The application stays open, so you can read its status and act on it instead of finding it closed.
+</Update>
+
 <Update label="December 11, 2026" description="additions">
   ## Token responses are marked uncacheable
 
