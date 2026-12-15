@@ -13698,7 +13698,8 @@
       "OrderTradeStatus": {
         "enum": [
           "executed",
-          "settled"
+          "settled",
+          "cancelled"
         ],
         "properties": {},
         "title": "OrderTradeStatus",
@@ -18386,7 +18387,8 @@
           "fx",
           "position_migration_in",
           "book_transfer",
-          "write_off"
+          "write_off",
+          "trade_cancellation"
         ],
         "properties": {},
         "title": "TransactionType",

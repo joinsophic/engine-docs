@@ -1,5 +1,5 @@
 {
-  "api_version": "2026-11-25",
+  "api_version": "2026-12-15",
   "error_codes": [
     {
       "code": "api_version_invalid",
@@ -246,7 +246,7 @@
       "detail": "Withdrawals are not enabled for this account."
     }
   ],
-  "openapi_sha256": "761d739097176247dc7ae086b1e7d372d6813b76e7c3e340e87172774cffa277",
+  "openapi_sha256": "71cee77c2bafbcde7bcce06a97fa3aeba3191ceb9bbac8cc56065f7bc658779c",
   "schema_version": 1,
   "webhook_events": [
     {
