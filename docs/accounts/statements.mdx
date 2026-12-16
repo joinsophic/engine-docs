@@ -1,0 +1,95 @@
+---
+title: Statements
+description: "Generate an account statement for a period and download it"
+---
+
+An account statement is a PDF of the account's cash balances and positions over a period. You generate one on request, and we store it as a document on the account that you can list and download at any time.
+
+## Creating a statement
+
+Send [`POST /accounts/{account_id}/statements`](/api-reference/accounts/create-an-account-statement) with the `write` scope and the period:
+
+```bash
+curl -X POST https://api.joinsophic.com/accounts/acc_9c2f/statements \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"period_start": "2026-01-01", "period_end": "2026-02-01"}'
+```
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `period_start` | date | Yes | The first day of the period, as an ISO 8601 date. Included in the statement. |
+| `period_end` | date | Yes | The day after the period ends, as an ISO 8601 date. Excluded from the statement. |
+
+The period is half-open: to cover January 2026, send `period_start` `2026-01-01` and `period_end` `2026-02-01`. The statement itself shows the period as the dates the customer expects, 1 January to 31 January.
+
+We generate the PDF while you wait and answer `201` with the new document. Each request generates a new statement, even for a period you've requested before. Account statements are always reported in the account's base currency.
+
+## The statement document
+
+```json
+{
+  "id": "doc_8w2n",
+  "account": "acc_9c2f",
+  "title": "Account Statement (1 Jan 2026 - 31 Jan 2026)",
+  "document_type": "account_statement",
+  "content_type": "application/pdf",
+  "file": "file_5r7t",
+  "period_start": "2026-01-01",
+  "period_end": "2026-02-01",
+  "reference": null,
+  "is_downloadable": true,
+  "created_at": "2026-02-03T10:15:00Z",
+  "modified_at": "2026-02-03T10:15:00Z"
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `id` | The document ID. Use it to download the file. |
+| `account` | The ID of the account the statement belongs to. |
+| `title` | The statement's title, which includes the period it covers. |
+| `document_type` | `account_statement`. |
+| `content_type` | The MIME type of the file. |
+| `file` | The ID of the underlying file. |
+| `period_start`, `period_end` | The period as you sent it, with `period_end` excluded. |
+| `reference` | `null` for statements, because they cover a period rather than a single object. |
+| `is_downloadable` | Whether you can download the file. Always `true` for account statements. |
+
+## Downloading a statement
+
+Use [`GET /documents/{document_id}/file`](/api-reference/accounts/download-document-file) with the `read` scope. It answers `307` with a redirect to the file in storage, so let your HTTP client follow redirects:
+
+```bash
+curl -L https://api.joinsophic.com/documents/doc_8w2n/file \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN" \
+  -o statement.pdf
+```
+
+If your client can't follow a redirect, add `?redirect=false`. You'll get the URL in the body instead, and can open it yourself:
+
+```json
+{
+  "download_url": "https://..."
+}
+```
+
+The download URL expires after 10 minutes. Request a new one each time rather than storing it.
+
+## Finding earlier statements
+
+[`GET /accounts/{account_id}/documents`](/api-reference/accounts/list-account-documents) lists the account's documents. Filter to statements with `document_type=account_statement`:
+
+```bash
+curl "https://api.joinsophic.com/accounts/acc_9c2f/documents?document_type=account_statement" \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
+```
+
+## Errors
+
+| Error | When |
+|---|---|
+| `400 statement_period_invalid` | The account didn't exist during the period: it was closed before `period_start`, or it was opened on or after `period_end`. |
+| `404` | The account doesn't exist. On the download endpoint, the document doesn't exist. |
+
+See [errors](/api-reference/errors) for the error format.
