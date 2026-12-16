@@ -59,6 +59,18 @@
 						]
 					},
 					{
+						"group": "Holdings",
+						"pages": [
+							"docs/holdings/overview"
+						]
+					},
+					{
+						"group": "Accounts",
+						"pages": [
+							"docs/accounts/statements"
+						]
+					},
+					{
 						"group": "Orders",
 						"pages": [
 							"docs/orders/overview",

@@ -28,6 +28,7 @@ These errors are returned synchronously when you place the order. The order is *
 | `currency_not_supported` | 400 | The instrument can't be traded in the requested currency. | Check which currencies the instrument supports. |
 | `insufficient_funds` | 400 | The account doesn't have enough cash to cover the buy order. | Check the account's [cash balance](/api-reference/holdings/list-cash-balances) before placing the order. |
 | `insufficient_units` | 400 | The account doesn't hold enough units to sell, including when it holds no position in the instrument. `context.available` gives the units available to sell as a decimal string. | Check the account's [positions](/api-reference/holdings/list-positions) before placing the order. |
+| `appropriateness_warning_not_accepted` | 400 | The instrument shows an appropriateness warning to this customer, and the order didn't accept it. `context.instrument_id` names the instrument. From API version `2026-11-08`. | Show the customer the warning, then place the order again with `accepted_appropriateness_warning` set to `true`. |
 
 ## Permission errors
 
@@ -37,7 +38,8 @@ These errors indicate the account or user isn't allowed to perform the requested
 |---|---|---|---|
 | `buy_order_forbidden` | 403 | Buy orders aren't enabled for this account. | Contact support to enable buy orders. |
 | `sell_order_forbidden` | 403 | Sell orders aren't enabled for this account. | Contact support to enable sell orders. |
-| `professional_trader_required` | 403 | This instrument requires the account holder to be classified as a professional trader. | Ensure the account meets the professional trader requirements. |
+| `professional_trader_required` | 403 | This instrument requires the account holder to be classified as a professional trader. Customers opened through the API are retail, so they can't buy it. | Offer the customer a different instrument. |
+| `customer_not_eligible` | 403 | The customer isn't eligible to buy this instrument. `context.instrument_id` names the instrument, `context.reason` says why, and `context.required_assessments` lists any assessment the customer still needs. From API version `2026-11-08`. | Offer the customer a different instrument. |
 
 ## Error response format
 
@@ -47,7 +49,7 @@ All error responses follow the same structure:
 {
   "code": "instrument_not_trading",
   "detail": "The instrument is not currently tradable.",
-  "docs": "https://docs.engine.usesophic.com/api-reference/errors",
+  "docs": "https://docs.engine.usesophic.com/api-reference/error-codes#instrument_not_trading",
   "context": {
     "instrument_id": "ins_xyz789"
   }

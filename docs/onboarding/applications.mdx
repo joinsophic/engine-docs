@@ -9,12 +9,13 @@ Submission is synchronous. We validate and either accept (`pending`, awaiting re
 
 ## Request structure
 
-`POST /onboarding/applications` with four top-level fields.
+`POST /onboarding/applications` with five top-level fields.
 
 | Field | Type | Required | Description |
 |---|---|---|---|
-| `customer_type` | enum | yes | `individual`, `business`, or `joint`. See [requirements by customer type](#requirements-by-customer-type). |
+| `customer_type` | enum | yes | `individual`, `business`, or `joint`. See [requirements by customer type](#requirements-by-customer-type). Joint isn't available yet; see [Joint](#joint). |
 | `authorities` | array | yes | Non-empty. Persons acting on the resulting customer, and in what capacity. |
+| `ownerships` | array | no | Persons who legally own the resulting customer. Defaults to the `owner` and `joint_owner` authorities. See [ownerships](#ownerships). |
 | `consents` | array | no | Legal document consents. Defaults to empty. |
 | `evidence` | array | no | Evidence files. Defaults to empty. |
 
@@ -42,6 +43,22 @@ A person can hold at most one authority slot. Duplicate `person` IDs across `aut
 <Tip>
 The duplicate-person check runs before the authority-type check. If the same `person` appears under two `authority_type`s, you'll see the duplicate error first. Use distinct persons per slot when debugging authority-type errors.
 </Tip>
+
+### Ownerships
+
+`ownerships` names who legally owns the customer, separately from who acts on it. Each entry has a `person` and `is_primary`, which defaults to `true`. A person may appear only once, and at most one entry may be primary; otherwise the request returns `400`.
+
+Leave it out and we take the owners from `authorities`: the `owner` becomes the primary owner, and each `joint_owner` a further owner. A person you list in `ownerships` but not in `authorities` is added as an `owner` (if primary) or a `joint_owner`, and carries that role's requirements.
+
+```json
+{
+  "ownerships": [
+    {"person": "per_legal_entity", "is_primary": true}
+  ]
+}
+```
+
+Once the customer is open, `GET /customers/{id}/ownerships` lists its owners, primary owner first.
 
 ### Consents
 
@@ -175,6 +192,10 @@ One per person signing for the business. Signatories carry the full natural-pers
 **Consents**: each signatory supplies every consent in [required consents](#required-consents), attributed to themselves.
 
 ### Joint
+
+<Warning>
+Joint customers aren't available yet. We accept a joint application and run its checks, but we can't open a joint customer, so the application stays in `processing`. Don't submit joint applications until we announce support.
+</Warning>
 
 One natural-person `owner` plus one or more natural-person `joint_owner`s. Every party carries the same requirements as an individual owner, each attributed to that person.
 
