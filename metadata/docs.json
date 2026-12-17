@@ -1,5 +1,5 @@
 {
-  "api_version": "2026-11-25",
+  "api_version": "2026-12-15",
   "error_codes": [
     {
       "code": "api_version_invalid",
@@ -62,16 +62,8 @@
       "detail": "The provided param or resource already exists."
     },
     {
-      "code": "duplicate_funding_account",
-      "detail": "A funding account with the same IBAN and bank code already exists for this account."
-    },
-    {
       "code": "duplicate_webhook",
       "detail": "A webhook with the same URL already exists."
-    },
-    {
-      "code": "email_forbidden",
-      "detail": "The email address is not allowed for this operation."
     },
     {
       "code": "expired",
@@ -178,14 +170,6 @@
       "detail": "The order cannot be cancelled in its current state."
     },
     {
-      "code": "order_fill_forbidden",
-      "detail": "The order cannot be marked as filled in its current state."
-    },
-    {
-      "code": "payment_completion_forbidden",
-      "detail": "The payment cannot be completed in its current state."
-    },
-    {
       "code": "person_id_too_long",
       "detail": "The Person-Id header value exceeds the maximum length."
     },
@@ -212,10 +196,6 @@
     {
       "code": "rate_limited",
       "detail": "Too many requests. Try again later."
-    },
-    {
-      "code": "refund_exceeds_refundable_amount",
-      "detail": "The requested refund amount exceeds the refundable amount."
     },
     {
       "code": "sell_order_forbidden",
@@ -246,7 +226,7 @@
       "detail": "Withdrawals are not enabled for this account."
     }
   ],
-  "openapi_sha256": "761d739097176247dc7ae086b1e7d372d6813b76e7c3e340e87172774cffa277",
+  "openapi_sha256": "6c4c0d3212db46d3ba3c8ad89f05f27dc7de2e585f50a65aac42ba117dc7aadd",
   "schema_version": 1,
   "webhook_events": [
     {

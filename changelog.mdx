@@ -8,6 +8,31 @@ Track what's new and what's changed in our API. We publish an entry for every us
 
 Subscribe to updates via the RSS feed at [`/changelog/rss.xml`](https://docs.engine.usesophic.com/changelog/rss.xml).
 
+<Update label="December 17, 2026" description="additions">
+  ## See what a legal document covers before accepting it
+
+  We now return an optional client-facing description with each legal document. The description is `null` when no description was provided.
+
+  **Added**
+  - Added the `description` field to [Retrieve a legal document](/api-reference/legal-documents/retrieve-a-legal-document) and [List legal documents](/api-reference/legal-documents/list-legal-documents).
+</Update>
+
+
+<Update label="December 15, 2026" description="2026-12-15">
+  ## Orders may show cancelled trades, and corrections book reversal transactions
+
+  <Info>New API version `2026-12-15`. See [Versioning](/api-reference/versioning) to migrate.</Info>
+
+  **Breaking**
+  - Order responses may include trades with `status: "cancelled"` when an executed trade was cancelled or amended pre-settlement. On `2026-12-15` and later, [Retrieve an order](/api-reference/trading/retrieve-an-order), [List orders](/api-reference/trading/list-orders), [List pending orders](/api-reference/trading/list-pending-orders) and [Cancel an order](/api-reference/trading/cancel-an-order) return cancelled trades in `trades`; earlier versions omit them from `order.trades`, so pinned clients never encounter the new `OrderTradeStatus` value. Before migrating, handle `cancelled` in `trades[].status`: a cancelled trade never settles, and its effect on the position is reversed.
+
+  **Added**
+  - New `trade_cancellation` transaction type on [List account transactions](/api-reference/activity/list-account-transactions) and [List position transactions](/api-reference/activity/list-position-transactions). When a pre-settlement trade is cancelled or amended, we book an append-only reversal leg that undoes the original trade's cash and units; the original transaction is unchanged.
+  - When a trade is amended pre-settlement, the trade keeps its id and `executed` status with the corrected price, quantity and amounts, and we book new `buy` or `sell` transactions for the corrected values after the reversal legs. No new trade appears on the order.
+  - When a correction cancels the last remaining trade of a filled order, the order itself moves to `cancelled` and we send an `order.cancelled` webhook.
+</Update>
+
+
 <Update label="December 14, 2026" description="additions">
   ## List deposits and withdrawals, cancel orders, and follow it all over webhooks
 

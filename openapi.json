@@ -10669,6 +10669,21 @@
             "title": "Created At",
             "type": "string"
           },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Line on what the document is, shown to clients beside its name. Null when none was given.",
+            "examples": [
+              "The main risks of investing, and what they could mean for you."
+            ],
+            "title": "Description"
+          },
           "document_type": {
             "$ref": "#/components/schemas/LegalDocumentType",
             "description": "Legal document type."
@@ -13698,7 +13713,8 @@
       "OrderTradeStatus": {
         "enum": [
           "executed",
-          "settled"
+          "settled",
+          "cancelled"
         ],
         "properties": {},
         "title": "OrderTradeStatus",
@@ -18386,7 +18402,8 @@
           "fx",
           "position_migration_in",
           "book_transfer",
-          "write_off"
+          "write_off",
+          "trade_cancellation"
         ],
         "properties": {},
         "title": "TransactionType",
