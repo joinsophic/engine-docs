@@ -3720,7 +3720,7 @@
                 "operating_address": "#/components/schemas/OperatingAddressClaimSpec",
                 "pep_status": "#/components/schemas/PepStatusClaimSpec",
                 "planning.future_expense": "#/components/schemas/PlanningFutureExpenseClaimSpec-Output",
-                "planning.future_inflow": "#/components/schemas/PlanningFutureInflowClaimSpec",
+                "planning.future_inflow": "#/components/schemas/PlanningFutureInflowClaimSpec-Output",
                 "planning.goal": "#/components/schemas/PlanningGoalClaimSpec-Output",
                 "planning.intended_investment": "#/components/schemas/PlanningIntendedInvestmentClaimSpec",
                 "planning.priority": "#/components/schemas/PlanningPriorityClaimSpec",
@@ -3837,7 +3837,7 @@
                 "$ref": "#/components/schemas/PlanningFutureExpenseClaimSpec-Output"
               },
               {
-                "$ref": "#/components/schemas/PlanningFutureInflowClaimSpec"
+                "$ref": "#/components/schemas/PlanningFutureInflowClaimSpec-Output"
               },
               {
                 "$ref": "#/components/schemas/PlanningIntendedInvestmentClaimSpec"
@@ -4302,7 +4302,7 @@
                   "$ref": "#/components/schemas/PlanningFutureExpenseClaimSpec-Input"
                 },
                 {
-                  "$ref": "#/components/schemas/PlanningFutureInflowClaimSpec"
+                  "$ref": "#/components/schemas/PlanningFutureInflowClaimSpec-Input"
                 },
                 {
                   "$ref": "#/components/schemas/PlanningIntendedInvestmentClaimSpec"
@@ -5840,7 +5840,7 @@
                 "operating_address": "#/components/schemas/OperatingAddressClaimSpec",
                 "pep_status": "#/components/schemas/PepStatusClaimSpec",
                 "planning.future_expense": "#/components/schemas/PlanningFutureExpenseClaimSpec-Output",
-                "planning.future_inflow": "#/components/schemas/PlanningFutureInflowClaimSpec",
+                "planning.future_inflow": "#/components/schemas/PlanningFutureInflowClaimSpec-Output",
                 "planning.goal": "#/components/schemas/PlanningGoalClaimSpec-Output",
                 "planning.intended_investment": "#/components/schemas/PlanningIntendedInvestmentClaimSpec",
                 "planning.priority": "#/components/schemas/PlanningPriorityClaimSpec",
@@ -5957,7 +5957,7 @@
                 "$ref": "#/components/schemas/PlanningFutureExpenseClaimSpec-Output"
               },
               {
-                "$ref": "#/components/schemas/PlanningFutureInflowClaimSpec"
+                "$ref": "#/components/schemas/PlanningFutureInflowClaimSpec-Output"
               },
               {
                 "$ref": "#/components/schemas/PlanningIntendedInvestmentClaimSpec"
@@ -14538,10 +14538,20 @@
         "title": "PlanningFutureExpenseClaimWriteRequest",
         "type": "object"
       },
-      "PlanningFutureInflowClaimSpec": {
+      "PlanningFutureInflowClaimSpec-Input": {
         "additionalProperties": false,
         "description": "One kind of money the person expects to receive; or that they expect none.",
         "properties": {
+          "amount": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Money-Input"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "claim_type": {
             "const": "planning.future_inflow",
             "title": "Claim Type",
@@ -14549,6 +14559,58 @@
           },
           "kind": {
             "$ref": "#/components/schemas/FutureInflowKind"
+          },
+          "year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Year"
+          }
+        },
+        "required": [
+          "claim_type",
+          "kind"
+        ],
+        "title": "PlanningFutureInflowClaimSpec",
+        "type": "object"
+      },
+      "PlanningFutureInflowClaimSpec-Output": {
+        "additionalProperties": false,
+        "description": "One kind of money the person expects to receive; or that they expect none.",
+        "properties": {
+          "amount": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Money-Output"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "claim_type": {
+            "const": "planning.future_inflow",
+            "title": "Claim Type",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/FutureInflowKind"
+          },
+          "year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Year"
           }
         },
         "required": [
@@ -14561,6 +14623,16 @@
       "PlanningFutureInflowClaimWriteRequest": {
         "additionalProperties": false,
         "properties": {
+          "amount": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Money-Input"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "based_on": {
             "anyOf": [
               {
@@ -14600,6 +14672,17 @@
               "crm-update-8812"
             ],
             "title": "Reference"
+          },
+          "year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Year"
           }
         },
         "required": [
