@@ -8,6 +8,16 @@ Track what's new and what's changed in our API. We publish an entry for every us
 
 Subscribe to updates via the RSS feed at [`/changelog/rss.xml`](https://docs.engine.usesophic.com/changelog/rss.xml).
 
+<Update label="December 21, 2026" description="additions">
+  ## Expected inflow claims can carry a rough amount and year
+
+  You can now record how much a person expects to receive in a future inflow and when, the same details expense plans already hold. Both fields are optional, so a claim can still carry only the kind.
+
+  **Added**
+  - Added optional `amount` and `year` fields to `planning.future_inflow` claims on [Create a person](/api-reference/customers/create-a-person), [Write a claim value for a person](/api-reference/customers/write-a-claim-value-for-a-person), and [Add a version to a claim](/api-reference/customers/add-a-version-to-a-claim), and read them back from [List claims for a person](/api-reference/customers/list-claims-for-a-person) and [Retrieve a person claim](/api-reference/customers/retrieve-a-person-claim).
+</Update>
+
+
 <Update label="December 17, 2026" description="additions">
   ## See what a legal document covers before accepting it
 
