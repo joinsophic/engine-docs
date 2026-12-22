@@ -15,6 +15,14 @@ Subscribe to updates via the RSS feed at [`/changelog/rss.xml`](https://docs.eng
 
   **Added**
   - New webhook events (see [Webhook events](/docs/webhooks/events)): `corporate_action.announced` when a corporate action is announced for an instrument you have access to, and `corporate_action.updated` when its dates or terms change. Both carry the action's full current terms in the event's `data` field: the instrument, the ISO 15022 event code (`REDM` for maturities, `INTR` for coupons, `MRGR` for mergers), the effective, record and payment dates, and what holders receive, as cash per unit or securities at a ratio. Treat `corporate_action.updated` as an upsert: it can arrive for an action you never received as announced, or before that action's announcement.
+
+  ### Companies can own shares in a business applicant
+
+  **Added**
+  - A related person declared in a legal owner's `relationships` claim on [Submit an onboarding application](/api-reference/onboarding/submit-an-onboarding-application) can now be a legal person (a company) in the `shareholder` role, so you can declare a corporate shareholder of the applicant directly instead of flattening your ownership structure. A corporate shareholder is asked for the same claims and evidence as the applicant's own legal owner, and its own directors and owners are not yet looked through.
+
+  **Changed**
+  - A company in any role other than `shareholder` now fails submission with `400` and a `<role> must be a natural person` detail. Roles like `director` or `beneficial_owner` remain natural-person roles; previously a company in any role was silently accepted with nothing asked.
 </Update>
 
 
