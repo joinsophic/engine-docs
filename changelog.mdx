@@ -8,6 +8,16 @@ Track what's new and what's changed in our API. We publish an entry for every us
 
 Subscribe to updates via the RSS feed at [`/changelog/rss.xml`](https://docs.engine.usesophic.com/changelog/rss.xml).
 
+<Update label="December 22, 2026" description="additions">
+  ## Corporate actions now reach you as webhooks
+
+  When a maturity, coupon or merger is announced on an instrument you have access to, we send you the full terms as a webhook, and again whenever the dates or terms change, so you can act on corporate actions without waiting for positions or cash to move.
+
+  **Added**
+  - New webhook events (see [Webhook events](/docs/webhooks/events)): `corporate_action.announced` when a corporate action is announced for an instrument you have access to, and `corporate_action.updated` when its dates or terms change. Both carry the action's full current terms in the event's `data` field: the instrument, the ISO 15022 event code (`REDM` for maturities, `INTR` for coupons, `MRGR` for mergers), the effective, record and payment dates, and what holders receive, as cash per unit or securities at a ratio. Treat `corporate_action.updated` as an upsert: it can arrive for an action you never received as announced, or before that action's announcement.
+</Update>
+
+
 <Update label="December 21, 2026" description="additions">
   ## Expected inflow claims can carry a rough amount and year
 
