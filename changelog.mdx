@@ -19,10 +19,10 @@ Subscribe to updates via the RSS feed at [`/changelog/rss.xml`](https://docs.eng
   ### Companies can own shares in a business applicant
 
   **Added**
-  - A related person declared in a legal owner's `relationships` claim on [Submit an onboarding application](/api-reference/onboarding/submit-an-onboarding-application) can now be a legal person (a company) in the `shareholder` role, so you can declare a corporate shareholder of the applicant directly instead of flattening your ownership structure. A corporate shareholder is asked for the same claims and evidence as the applicant's own legal owner, and its own directors and owners are not yet looked through.
+  - A related person declared in a legal owner's `relationships` claim on [Submit an onboarding application](/api-reference/onboarding/submit-an-onboarding-application) can now be a legal person (a company) in the `shareholder` role. A corporate shareholder is asked for the same claims and evidence as the applicant's own legal owner, with one exception: it doesn't need its own `relationships` claim. Its ownership evidence is still required (`certificate_of_directors`, `certificate_of_shareholders` and `ownership_structure`, plus `nominee_agreement` when it has nominee shareholders), and it gives no consents. We don't look through a company shareholder to the people behind it yet, so you must still list the natural persons who ultimately own the applicant as `beneficial_owner`. One known limit for now: a company first onboarded as a shareholder can't complete its own onboarding application yet; it stays in `processing`.
 
   **Changed**
-  - A company in any role other than `shareholder` now fails submission with `400` and a `<role> must be a natural person` detail. Roles like `director` or `beneficial_owner` remain natural-person roles; previously a company in any role was silently accepted with nothing asked.
+  - A company declared as `senior_management` previously passed submission with nothing asked; it now fails with `400` and a `<role> must be a natural person` detail. A company in any other natural-person role already failed, and now returns the same clearer error.
 </Update>
 
 
