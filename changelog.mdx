@@ -8,6 +8,75 @@ Track what's new and what's changed in our API. We publish an entry for every us
 
 Subscribe to updates via the RSS feed at [`/changelog/rss.xml`](https://docs.engine.usesophic.com/changelog/rss.xml).
 
+<Update label="December 24, 2026" description="additions">
+  ## Richer sustainability preferences and simpler finance work answers
+
+  The `preferences.sustainability` claim now holds the full questionnaire: what the person wants their investments to support, how they rank the ways of investing sustainably, the activities and country issues they prefer to avoid, and their own free-text considerations. Finance work answers also got simpler: a person who worked in finance no longer needs a role on their general experience claim.
+
+  **Added**
+  - New optional fields on `preferences.sustainability` claims: `objectives`, `eu_taxonomy_rank`, `sfdr_sustainable_rank`, `pai_rank`, `excluded_activities`, `excluded_country_issues` and `considerations`, on [Create a person](/api-reference/customers/create-a-person), [Write a claim value for a person](/api-reference/customers/write-a-claim-value-for-a-person) and [Add a version to a claim](/api-reference/customers/add-a-version-to-a-claim), and read them back from [List claims for a person](/api-reference/customers/list-claims-for-a-person) and [Retrieve a person claim](/api-reference/customers/retrieve-a-person-claim).
+  - New `20` and `30` values for `eu_taxonomy_min` and `sfdr_sustainable_min` on `preferences.sustainability` claims. The `25` and `50` values still work.
+  - New `identity_check` attestation value for `consent_type` in the consents of [Submit an onboarding application](/api-reference/onboarding/submit-an-onboarding-application), recorded when a person consents to their identity check before signing their agreements.
+
+  **Changed**
+  - `pai_themes` is no longer required when `pai_consideration` is true on a `preferences.sustainability` claim. `pai_themes` and `explanation_confirmed` are deprecated: existing claims still read back, but new writes can omit both.
+  - `experience.general` claims no longer require `finance_role` when `finance_work` is answered, so a finance work answer on its own now passes validation.
+</Update>
+
+
+<Update label="December 22, 2026" description="additions">
+  ## Corporate actions now reach you as webhooks
+
+  When a maturity, coupon or merger is announced on an instrument you have access to, we send you the full terms as a webhook, and again whenever the dates or terms change, so you can act on corporate actions without waiting for positions or cash to move.
+
+  **Added**
+  - New webhook events (see [Webhook events](/docs/webhooks/events)): `corporate_action.announced` when a corporate action is announced for an instrument you have access to, and `corporate_action.updated` when its dates or terms change. Both carry the action's full current terms in the event's `data` field: the instrument, the ISO 15022 event code (`REDM` for maturities, `INTR` for coupons, `MRGR` for mergers), the effective, record and payment dates, and what holders receive, as cash per unit or securities at a ratio. Treat `corporate_action.updated` as an upsert: it can arrive for an action you never received as announced, or before that action's announcement.
+
+  ### Companies can own shares in a business applicant
+
+  **Added**
+  - A related person declared in a legal owner's `relationships` claim on [Submit an onboarding application](/api-reference/onboarding/submit-an-onboarding-application) can now be a legal person (a company) in the `shareholder` role. A corporate shareholder is asked for the same claims and evidence as the applicant's own legal owner, with one exception: it doesn't need its own `relationships` claim. Its ownership evidence is still required (`certificate_of_directors`, `certificate_of_shareholders` and `ownership_structure`, plus `nominee_agreement` when it has nominee shareholders), and it gives no consents. List the natural persons who ultimately own the applicant as `beneficial_owner`, also when a company is a shareholder. One known limit for now: a company first onboarded as a shareholder can't complete its own onboarding application yet; it stays in `processing`.
+
+  **Changed**
+  - A company declared as `senior_management` previously passed submission with nothing asked; it now fails with `400` and a `<role> must be a natural person` detail. A company in any other natural-person role already failed, and now returns the same clearer error.
+</Update>
+
+
+<Update label="December 21, 2026" description="additions">
+  ## Expected inflow claims can carry a rough amount and year
+
+  You can now record how much a person expects to receive in a future inflow and when, the same details expense plans already hold. Both fields are optional, so a claim can still carry only the kind.
+
+  **Added**
+  - Added optional `amount` and `year` fields to `planning.future_inflow` claims on [Create a person](/api-reference/customers/create-a-person), [Write a claim value for a person](/api-reference/customers/write-a-claim-value-for-a-person), and [Add a version to a claim](/api-reference/customers/add-a-version-to-a-claim), and read them back from [List claims for a person](/api-reference/customers/list-claims-for-a-person) and [Retrieve a person claim](/api-reference/customers/retrieve-a-person-claim).
+</Update>
+
+
+<Update label="December 17, 2026" description="additions">
+  ## See what a legal document covers before accepting it
+
+  We now return an optional client-facing description with each legal document. The description is `null` when no description was provided.
+
+  **Added**
+  - Added the `description` field to [Retrieve a legal document](/api-reference/legal-documents/retrieve-a-legal-document) and [List legal documents](/api-reference/legal-documents/list-legal-documents).
+</Update>
+
+
+<Update label="December 15, 2026" description="2026-12-15">
+  ## Orders may show cancelled trades, and corrections book reversal transactions
+
+  <Info>New API version `2026-12-15`. See [Versioning](/api-reference/versioning) to migrate.</Info>
+
+  **Breaking**
+  - Order responses may include trades with `status: "cancelled"` when an executed trade was cancelled or amended pre-settlement. On `2026-12-15` and later, [Retrieve an order](/api-reference/trading/retrieve-an-order), [List orders](/api-reference/trading/list-orders), [List pending orders](/api-reference/trading/list-pending-orders) and [Cancel an order](/api-reference/trading/cancel-an-order) return cancelled trades in `trades`; earlier versions omit them from `order.trades`, so pinned clients never encounter the new `OrderTradeStatus` value. Before migrating, handle `cancelled` in `trades[].status`: a cancelled trade never settles, and its effect on the position is reversed.
+
+  **Added**
+  - New `trade_cancellation` transaction type on [List account transactions](/api-reference/activity/list-account-transactions) and [List position transactions](/api-reference/activity/list-position-transactions). When a pre-settlement trade is cancelled or amended, we book an append-only reversal leg that undoes the original trade's cash and units; the original transaction is unchanged.
+  - When a trade is amended pre-settlement, the trade keeps its id and `executed` status with the corrected price, quantity and amounts, and we book new `buy` or `sell` transactions for the corrected values after the reversal legs. No new trade appears on the order.
+  - When a correction cancels the last remaining trade of a filled order, the order itself moves to `cancelled` and we send an `order.cancelled` webhook.
+</Update>
+
+
 <Update label="December 14, 2026" description="additions">
   ## List deposits and withdrawals, cancel orders, and follow it all over webhooks
 
