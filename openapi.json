@@ -1121,7 +1121,8 @@
       },
       "AttestationType": {
         "enum": [
-          "data_accuracy"
+          "data_accuracy",
+          "identity_check"
         ],
         "properties": {},
         "title": "AttestationType",
@@ -7142,6 +7143,32 @@
         ],
         "properties": {},
         "title": "EvidenceType",
+        "type": "string"
+      },
+      "ExcludedActivity": {
+        "enum": [
+          "environmental",
+          "social_and_ethics",
+          "breach_of_international_norms",
+          "none"
+        ],
+        "properties": {},
+        "title": "ExcludedActivity",
+        "type": "string"
+      },
+      "ExcludedCountryIssue": {
+        "enum": [
+          "nuclear_weapons",
+          "nuclear_non_proliferation_treaty",
+          "not_free",
+          "corruption",
+          "death_sentence",
+          "wars",
+          "paris_agreement_not_ratified",
+          "none"
+        ],
+        "properties": {},
+        "title": "ExcludedCountryIssue",
         "type": "string"
       },
       "ExpectedActivityClaimSpec": {
@@ -15961,8 +15988,57 @@
             "title": "Claim Type",
             "type": "string"
           },
+          "considerations": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Considerations"
+          },
           "eu_taxonomy_min": {
             "$ref": "#/components/schemas/SustainabilityMinimum"
+          },
+          "eu_taxonomy_rank": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SustainabilityRank"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "excluded_activities": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ExcludedActivity"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Excluded Activities"
+          },
+          "excluded_country_issues": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ExcludedCountryIssue"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Excluded Country Issues"
           },
           "explanation_confirmed": {
             "anyOf": [
@@ -15975,9 +16051,33 @@
             ],
             "title": "Explanation Confirmed"
           },
+          "objectives": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/SustainabilityObjective"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Objectives"
+          },
           "pai_consideration": {
             "title": "Pai Consideration",
             "type": "boolean"
+          },
+          "pai_rank": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SustainabilityRank"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "pai_themes": {
             "anyOf": [
@@ -15995,6 +16095,16 @@
           },
           "sfdr_sustainable_min": {
             "$ref": "#/components/schemas/SustainabilityMinimum"
+          },
+          "sfdr_sustainable_rank": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SustainabilityRank"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -16030,8 +16140,57 @@
             "title": "Claim Type",
             "type": "string"
           },
+          "considerations": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Considerations"
+          },
           "eu_taxonomy_min": {
             "$ref": "#/components/schemas/SustainabilityMinimum"
+          },
+          "eu_taxonomy_rank": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SustainabilityRank"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "excluded_activities": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ExcludedActivity"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Excluded Activities"
+          },
+          "excluded_country_issues": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ExcludedCountryIssue"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Excluded Country Issues"
           },
           "explanation_confirmed": {
             "anyOf": [
@@ -16044,9 +16203,33 @@
             ],
             "title": "Explanation Confirmed"
           },
+          "objectives": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/SustainabilityObjective"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Objectives"
+          },
           "pai_consideration": {
             "title": "Pai Consideration",
             "type": "boolean"
+          },
+          "pai_rank": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SustainabilityRank"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "pai_themes": {
             "anyOf": [
@@ -16080,6 +16263,16 @@
           },
           "sfdr_sustainable_min": {
             "$ref": "#/components/schemas/SustainabilityMinimum"
+          },
+          "sfdr_sustainable_rank": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SustainabilityRank"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -18014,11 +18207,33 @@
         "enum": [
           "none",
           "10",
+          "20",
           "25",
+          "30",
           "50"
         ],
         "properties": {},
         "title": "SustainabilityMinimum",
+        "type": "string"
+      },
+      "SustainabilityObjective": {
+        "enum": [
+          "environmental",
+          "social_and_governance",
+          "all"
+        ],
+        "properties": {},
+        "title": "SustainabilityObjective",
+        "type": "string"
+      },
+      "SustainabilityRank": {
+        "enum": [
+          "1",
+          "2",
+          "3"
+        ],
+        "properties": {},
+        "title": "SustainabilityRank",
         "type": "string"
       },
       "SyntheticRiskIndicator": {
