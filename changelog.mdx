@@ -24,6 +24,7 @@ Subscribe to updates via the RSS feed at [`/changelog/rss.xml`](https://docs.eng
   - Cross-shareholdings aren't supported. If two companies own shares in each other, directly or through other companies, submission returns `400`.
   - If nobody in the ownership chain is a `beneficial_owner`, the applicant must name a `senior_management` person, who supplies the same claims and evidence as a beneficial owner.
   - Signatories and related persons on a business application no longer need `employment` or `financial_profile` claims. A politically exposed person, or a relative or close associate of one, still needs `financial_profile`.
+  - Joint and business applications no longer need the joint account agreement or the corporate client agreement, which version `2026-11-25` asked for. We removed this requirement on December 10, 2026.
   - Only current relationships count. We ignore one that starts in the future or has ended, and evidence attributed to that person returns `400`.
 
   **Deprecated**
@@ -271,6 +272,8 @@ Subscribe to updates via the RSS feed at [`/changelog/rss.xml`](https://docs.eng
   ## Joint and business onboarding applications require their customer type's agreement
 
   <Info>New API version `2026-11-25`. See [Versioning](/api-reference/versioning) to migrate.</Info>
+
+  <Note>We removed this requirement on December 10, 2026. You don't need to send either agreement, on any API version.</Note>
 
   **Breaking**
   - [Submit an onboarding application](/api-reference/onboarding/submit-an-onboarding-application) now requires a consent to the joint account agreement from every owner of a joint application, and to the corporate client agreement from every signatory of a business application, on top of the account agreements. On `2026-11-25` and later a missing one returns 400; earlier versions don't require them. Each consent points at a version of the agreement, so before you move to `2026-11-25`, check that the agreement for each customer type you onboard (joint, business) shows up in [List legal documents](/api-reference/legal-documents/list-legal-documents) with a `latest_version`. Until it has one, applications of that type can't pass on the new version.
