@@ -97,7 +97,7 @@ Required claims, consents, and evidence are defined per authority slot; a busine
 | `Evidence type '...' is not allowed for customer type '...'` | The evidence type is unsupported for this customer type (e.g. `certificate_of_good_standing` on an `individual` application). | Remove the evidence item or switch to an allowed type. |
 | `Evidence type '...' does not accept a document_type.` | A `document_type` was supplied for `selfie`. | Omit `document_type` for `selfie`. |
 | `document_type '...' is not compatible with evidence_type '...'` | The combination isn't in the [evidence taxonomy](/docs/onboarding/applications#evidence-taxonomy). | Use one of the allowed document types for that evidence type. |
-| `Evidence type '...' is not allowed for natural person '...'` *or* `... for legal person '...'` | You attributed legal-entity evidence to a natural person, or natural-person evidence to a legal person. Common cause: attaching `board_resolution` to the legal-entity owner instead of to the natural person it authorises (a signatory, director, or authorised signatory). | Attribute the evidence item to a person of the correct type. `board_resolution` belongs to the authorised natural person; see [evidence taxonomy](/docs/onboarding/applications#which-evidence-types-apply-to-each-person-type). |
+| `Evidence type '...' is not allowed for natural person '...'` *or* `... for legal person '...'` | You attributed legal-entity evidence to a natural person, or natural-person evidence to a legal person. Common cause: attaching `board_resolution` to a signatory or director instead of to the applicant company. | Attribute the evidence item to a person of the correct type. `board_resolution` belongs to the legal `owner`; see [evidence taxonomy](/docs/onboarding/applications#which-evidence-types-apply-to-each-person-type). |
 | `Evidence '...' is attributed to person '...', which is neither an authority nor a related person on this application.` | The evidence's `person` isn't on the application. | Attribute it to an authority or a declared related person. |
 
 ### Relationship errors
@@ -106,6 +106,9 @@ Required claims, consents, and evidence are defined per authority slot; a busine
 |---|---|---|
 | `Relationship references non-existent persons: [...]` | A legal authority's `relationships` claim references related-person IDs that don't exist. | Create the related persons first, then retry. |
 | `Related person '...' is a legal person, but {role} must be a natural person.` | A company is declared in a role other than `shareholder`. | Declare a natural person in that role. A company can only be a `shareholder`; see [related-person requirements](/docs/onboarding/applications#related-person-requirements). |
+| `Companies that own shares in each other, directly or through other companies, are not supported: [...]` | Two or more companies in the ownership chain own shares in each other. | We don't support cross-shareholdings. Contact us if you need to onboard this company. |
+| `Each company that owns shares must name at least one current shareholder or beneficial owner in its relationships claim: [...]` | A company that owns shares names only directors or other roles, or its owners' relationships aren't current. | Add its current owners to its `relationships` claim; see [company shareholders](/docs/onboarding/applications#company-shareholders). |
+| `No current beneficial owner is named in the ownership chain, so the company must name at least one current senior manager...` | Nobody in the chain is a current `beneficial_owner`. | Add the beneficial owner, or a `senior_management` person if there's none; see [no beneficial owner](/docs/onboarding/applications#no-beneficial-owner). |
 
 ### Conflict
 

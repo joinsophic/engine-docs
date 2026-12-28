@@ -25,7 +25,7 @@ Omitting any of these returns `400 invalid_request` with detail `<person_type> p
 
 `operating_address` is also a legal-person claim. You only add it when the legal owner's `registered_address` has `operating_address_is_same` set to `false`; see [conditional requirements](/docs/onboarding/applications#conditional-requirements).
 
-Legal persons declare counterparties (directors, shareholders, UBOs, trustees, signatories) via a [`relationships`](/docs/onboarding/claims#relationships) claim. Related persons must already exist.
+Legal persons declare counterparties (directors, shareholders, UBOs, trustees, settlors, senior managers) via a [`relationships`](/docs/onboarding/claims#relationships) claim. Related persons must already exist.
 
 Claim types are enforced against `person_type`: mismatches on `POST /persons` or `POST /persons/{person_id}/claims` return `400 invalid_request`. See the [claim type reference](/docs/onboarding/claims#claim-type-reference).
 
@@ -321,9 +321,9 @@ List authorities per person with [`GET /persons/{id}/authorities`](/api-referenc
 
 ## Legal persons and relationships
 
-Create one person for the legal entity and one for every director, shareholder, UBO, trustee, settlor, or authorised signatory. Then add a `relationships` claim on the legal person.
+Create one person for the legal entity and one for every director, shareholder, UBO, trustee or settlor. Then add a `relationships` claim on the legal person.
 
-A shareholder can be a natural person or a company. Every other role needs a natural person. List the natural persons who ultimately own the applicant as `beneficial_owner`, also when a company is a shareholder.
+A shareholder can be a natural person or a company. Every other role needs a natural person. If a company is a shareholder, give it its own `relationships` claim: we follow the chain down to the natural persons who own the applicant. If there's no `beneficial_owner`, name a `senior_management` person instead.
 
 ```json
 {
@@ -347,7 +347,7 @@ A shareholder can be a natural person or a company. Every other role needs a nat
         },
         {
           "related_person": "per_grace",
-          "relationship_type": "shareholder",
+          "relationship_type": "beneficial_owner",
           "ownership_percentage": "50.00"
         }
       ]
@@ -358,4 +358,4 @@ A shareholder can be a natural person or a company. Every other role needs a nat
 
 Related persons must already exist; an unknown `related_person` ID fails the request with `400` and nothing is persisted.
 
-See [claim types](/docs/onboarding/claims#relationships) for the full `relationships` schema.
+See [claim types](/docs/onboarding/claims#relationships) for the full `relationships` schema, and the [business example](/docs/onboarding/business-example) for the complete set of requests.

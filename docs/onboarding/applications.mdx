@@ -24,13 +24,14 @@ Items reference persons via `person`.
 
 Each authority pins a person to a role. Valid `authority_type` values: `owner`, `joint_owner`, `signatory`, `power_of_attorney`, `trading`. The accepted set and counts are fixed per `customer_type`; see [authority composition](#authority-composition).
 
-A business application pairs a legal-person `owner` with one or more natural-person `signatory` authorities:
+A business application pairs a legal-person `owner` with one or more natural-person `signatory` authorities. You can also add people who only trade, as `trading` authorities:
 
 ```json
 {
   "authorities": [
     {"person": "per_legal_entity", "authority_type": "owner"},
-    {"person": "per_ada",          "authority_type": "signatory"}
+    {"person": "per_ada",          "authority_type": "signatory"},
+    {"person": "per_grace",        "authority_type": "trading"}
   ]
 }
 ```
@@ -71,7 +72,7 @@ Upload files via the [Files API](/api-reference/files/create-a-file), then refer
 
 ## Per-person attribution
 
-Every consent and evidence item's `person` must be either an **authority** on this application or a **related person** declared in a `relationships` claim on a legal authority. Anything else returns `400`.
+Every consent and evidence item's `person` must be either an **authority** on this application or a current **related person**: someone named in the `relationships` claim of the applicant company, or of a company that owns shares in it. Anything else returns `400`.
 
 ## Duplicate submissions
 
@@ -90,6 +91,7 @@ Requirements are defined **per authority slot**: each `(customer_type, authority
 | `individual` | `owner` | `natural` | exactly 1 |
 | `business` | `owner` | `legal` | exactly 1 |
 | `business` | `signatory` | `natural` | at least 1 (no upper bound) |
+| `business` | `trading` | `natural` | optional (no upper bound) |
 | `joint` | `owner` | `natural` | exactly 1 |
 | `joint` | `joint_owner` | `natural` | at least 1 (no upper bound) |
 
@@ -120,11 +122,11 @@ One natural-person `owner`.
 
 ### Business
 
-One legal-person `owner`, at least one natural-person `signatory`, plus related persons on the legal owner's `relationships` claim. Owner and signatory slots have different requirements.
+One legal-person `owner`, at least one natural-person `signatory`, any number of `trading` persons, plus related persons on the legal owner's `relationships` claim. Each slot has its own requirements. For the full set of requests, see the [business example](/docs/onboarding/business-example).
 
 #### Owner (legal person)
 
-**Required claims**: `registration`, `lei`, `contact_details`, `registered_address`, `business_nature`, `relationships`.
+**Required claims**: `registration`, `lei`, `contact_details`, `registered_address`, `business_nature`, `expected_activity`, `relationships`.
 
 An additional `operating_address` claim is required when `registered_address.operating_address_is_same` is `false`. See [conditional requirements](#conditional-requirements).
 
@@ -139,19 +141,22 @@ An additional `operating_address` claim is required when `registered_address.ope
 | `relationships` | One `certificate_of_directors` | Always. |
 | `relationships` | One `certificate_of_shareholders` | Always. |
 | `relationships` | One `ownership_structure` | Always. |
+| `relationships` | One `board_resolution` that names every signatory and trader on the application | Always. |
 | `relationships` | One `nominee_agreement` | When `business_nature.has_nominee_shareholders` is `true`. |
 
-Six items are always required; two are predicate-gated. Missing or unmatched evidence surfaces as `400 invalid_request` with `detail: "No acceptable evidence bundle submitted for claim '<claim_type>' on person <legal_owner_person_id>."`; the `<claim_type>` matches the first column above, so you can map the error straight back to the row you missed.
+Seven items are always required; two are predicate-gated. Missing or unmatched evidence surfaces as `400 invalid_request` with `detail: "No acceptable evidence bundle submitted for claim '<claim_type>' on person <legal_owner_person_id>."`; the `<claim_type>` matches the first column above, so you can map the error straight back to the row you missed.
 
-**Consents**: none. The legal owner's consent bundle is empty; consents come from the signatories.
+**Consents**: none. The legal owner's consent bundle is empty; consents come from the signatories and traders.
 
 **Related persons**: see [related-person requirements](#related-person-requirements).
 
 #### Signatory (natural person)
 
-One per person signing for the business. Signatories carry the full natural-person profile.
+One per person signing for the business. The `board_resolution` that authorises them goes on the company, not on them.
 
-**Required claims**: `identity`, `contact_details`, `nationalities`, `residence`, `tax_residencies`, `fatca_status`, `pep_status`, `employment`, `financial_profile`, `investment_experience`, `expected_activity`.
+**Required claims**: `identity`, `contact_details`, `nationalities`, `residence`, `tax_residencies`, `fatca_status`, `pep_status`, `investment_experience`.
+
+We don't ask for `employment` or `expected_activity`. `financial_profile` is required only for a politically exposed person, or a relative or close associate of one; see [politically exposed persons](#politically-exposed-persons).
 
 **Required evidence**:
 
@@ -168,15 +173,23 @@ One per person signing for the business. Signatories carry the full natural-pers
 |---|---|
 | | One `proof_of_address` with any compatible document type |
 
-| Authorising claim | Required |
-|---|---|
-| For signing authority | One `board_resolution`, attributed to this signatory |
-
 **Consents**: each signatory supplies every consent in [required consents](#required-consents), attributed to themselves.
+
+#### Trader (natural person)
+
+Optional. Add one `trading` authority per person who places orders but doesn't sign for the business. A business application still needs at least one `signatory`, and the same person can't be both.
+
+**Required claims and evidence**: the same as a [signatory](#signatory-natural-person).
+
+**Consents**: the nine consents in [required consents](#required-consents), attributed to themselves. A trader agrees for themselves, not on the company's behalf.
 
 ### Joint
 
 One natural-person `owner` plus one or more natural-person `joint_owner`s. Every party carries the same requirements as an individual owner, each attributed to that person.
+
+<Note>
+We can't open joint customers yet. We accept and review a joint application, but it stays in `processing`. Contact us before you submit one.
+</Note>
 
 **Required claims (per party)**: `identity`, `contact_details`, `nationalities`, `residence`, `tax_residencies`, `fatca_status`, `pep_status`, `employment`, `financial_profile`, `investment_experience`, `expected_activity`.
 
@@ -197,13 +210,17 @@ One natural-person `owner` plus one or more natural-person `joint_owner`s. Every
 
 **Consents**: every natural authority supplies every consent in [required consents](#required-consents), each attributed to the party giving it.
 
+### Politically exposed persons
+
+On a business application, we ask a signatory, trader or related person for a `financial_profile` claim only when their `pep_status` claim has `is_pep` or `has_pep_association` set to `true`. We need it for their source of wealth. Without it, submission returns `400` and names the missing claim.
+
 ### Required consents
 
 Who supplies the consents depends on customer type:
 
 - **Individual**: the owner.
 - **Joint**: every natural authority, each attributed to themselves.
-- **Business**: every signatory, each attributed to themselves. The legal-entity owner does not consent.
+- **Business**: every signatory and trader, each attributed to themselves. The legal-entity owner doesn't consent.
 
 Every person who consents supplies these nine:
 
@@ -219,14 +236,7 @@ Every person who consents supplies these nine:
 | `costs_and_charges` | required |
 | `data_accuracy` | must be omitted |
 
-On API version `2026-11-25` and later, joint and business applications also need their customer type's agreement from each person who consents:
-
-| Customer type | Extra `consent_type` | `legal_document_version` |
-|---|---|---|
-| Joint | `joint_account_agreement` | required |
-| Business | `corporate_client_agreement` | required |
-
-Earlier versions don't ask for these.
+We also accept a `joint_account_agreement` from the owners of a joint application, and a `corporate_client_agreement` from the signatories of a business application. Neither is required. If you send one, include its `legal_document_version`.
 
 `data_accuracy` is an attestation; the person attests that the information they provided is accurate, so there is no legal document to version. Sending `legal_document_version` with it returns `400 invalid_request`.
 
@@ -237,41 +247,54 @@ For every other consent, fetch a live document version via [`GET /legal-document
 We load these legal documents into your tenant when we set it up, in each environment. Look them up with [List legal documents](/api-reference/legal-documents/list-legal-documents) rather than hard-coding version IDs, since they differ between Sandbox and Live. If a document type you need isn't listed, contact us.
 
 <Note>
-On a business application, any consent attributed to the legal-entity `owner` is accepted silently and counts for nothing. Missing the required consents on the signatories will still fail the application. Make sure you attribute every consent to a natural `signatory`.
+On a business application, any consent attributed to the legal-entity `owner` is accepted silently and counts for nothing. Missing the required consents on the signatories and traders will still fail the application. Make sure you attribute every consent to the person who gave it.
 </Note>
 
 ## Related-person requirements
 
-Persons declared in a legal authority's `relationships` claim carry their own claim and evidence requirements. Related persons don't supply consents; the application's natural authorities (owner, signatory, joint owners) carry that surface; see [required consents](#required-consents).
+Persons declared in a legal authority's `relationships` claim carry their own claim and evidence requirements. Related persons don't supply consents; the application's natural authorities (owner, signatory, trader, joint owners) carry that surface; see [required consents](#required-consents).
 
-A related person is a natural person in every role except `shareholder`, which can also be a company. A company in any other role returns `400`. List the natural persons who ultimately own the applicant as `beneficial_owner`, also when a company is a shareholder.
+Only current relationships count. We ignore an entry whose `appointment_date` is in the future or whose `end_date` has passed, and evidence attributed to that person returns `400`.
+
+A related person is a natural person in every role except `shareholder`, which can also be a company. A company in any other role returns `400`.
 
 ### Natural persons
 
-`senior_management` has no claim or evidence requirements. The rest of this section covers the other roles.
+These requirements apply to each current `director`, `shareholder`, `beneficial_owner`, `trustee` and `settlor`. A person with several roles supplies everything once.
 
-**Required claims (every other relationship type)**: the full natural-person KYC set, identical to what a natural owner or signatory supplies: `identity`, `contact_details`, `nationalities`, `residence`, `tax_residencies`, `fatca_status`, `pep_status`, `employment`, `financial_profile`, `investment_experience`, `expected_activity`.
+**Required claims**: `identity`, `contact_details`, `nationalities`, `residence`, `tax_residencies`, `fatca_status`, `pep_status`, `investment_experience`. `financial_profile` is also required for a [politically exposed person](#politically-exposed-persons).
 
 Missing any of these returns `400 invalid_request` with `detail: "Missing required claims on {relationship_type} {related_person_id}: [...]"`; the list names the missing `claim_type` values.
 
-**Evidence**: only the appointment-authority bundle varies by role:
+**Required evidence**: one `identity_document` (passport, **or** `national_id_front` + `national_id_back`), one `selfie` (no `document_type`) and one `proof_of_address`.
 
-| `relationship_type` | Required evidence attributed to this person |
-|---|---|
-| `director`, `authorised_signatory` | One `identity_document` (passport, **or** `national_id_front` + `national_id_back`); one `selfie` (no `document_type`); one `proof_of_address`; one `board_resolution`. |
-| `shareholder`, `beneficial_owner`, `trustee`, `settlor` | One `identity_document` (passport, **or** `national_id_front` + `national_id_back`); one `selfie` (no `document_type`); one `proof_of_address`. |
+<Note>
+`authorised_signatory` is deprecated in a `relationships` claim. We still accept it, but onboarding ignores it. Name the people who sign for the business as [`signatory` authorities](#authorities) on the application.
+</Note>
 
 ### Company shareholders
 
-**Required claims**: `registration`, `lei`, `contact_details`, `registered_address`, `business_nature`, `expected_activity`. An `operating_address` claim is also required when `registered_address.operating_address_is_same` is `false`. The company doesn't need its own `relationships` claim.
+When a company owns shares in the applicant, we follow the ownership down to natural persons, however many companies are in between. Create a person for every company in the chain, each with its own `relationships` claim.
 
-**Evidence**: every item in the [legal owner's evidence table](#owner-legal-person), attributed to the company shareholder's person ID. That includes the ownership evidence, even though the company has no `relationships` claim: `certificate_of_directors`, `certificate_of_shareholders` and `ownership_structure`, plus `nominee_agreement` when it has nominee shareholders.
+**Required claims**: the same as the [legal owner](#owner-legal-person), including `relationships`. The claim must name at least one current `shareholder` or `beneficial_owner`.
+
+**Required evidence**: every item in the [legal owner's evidence table](#owner-legal-person) except `board_resolution`, attributed to the shareholder company's person ID.
+
+**Its related persons**: checked like the applicant's own, against the requirements in this section.
 
 **Consents**: none.
 
-<Note>
-A company first onboarded as a shareholder can't complete its own onboarding application yet; it stays in `processing`.
-</Note>
+<Warning>
+We don't support cross-shareholdings. If two companies own shares in each other, directly or through other companies, submission returns `400`.
+</Warning>
+
+See [a company owned by another company](/docs/onboarding/business-example#a-company-owned-by-another-company) for a full example.
+
+### No beneficial owner
+
+We need to know who controls the company. If nobody in the ownership chain is a current `beneficial_owner`, name at least one current `senior_management` person in the applicant's own `relationships` claim. They supply the same claims and evidence as a beneficial owner. A senior manager of a shareholder company doesn't count.
+
+If the chain does have a beneficial owner, `senior_management` entries have no claim or evidence requirements.
 
 ## Conditional requirements
 
@@ -366,9 +389,9 @@ Combinations outside this matrix return `400 invalid_request`.
 
 ### Which evidence types apply to each person type
 
-Natural-person evidence (`identity_document`, `proof_of_address`, `selfie`, `board_resolution`) is only valid against natural-person authorities and related persons. Legal-entity evidence (`certificate_of_*`, `financial_statements`, `ownership_structure`, `proof_of_registered_address`, `proof_of_operating_address`, `nominee_agreement`) is only valid against legal-person authorities and company shareholders. Mismatches return `400`.
+Natural-person evidence (`identity_document`, `proof_of_address`, `selfie`) is only valid against natural-person authorities and related persons. Legal-entity evidence (`certificate_of_*`, `financial_statements`, `ownership_structure`, `proof_of_registered_address`, `proof_of_operating_address`, `nominee_agreement`) is only valid against legal-person authorities and company shareholders. Mismatches return `400`.
 
-`board_resolution` belongs to the natural person it authorises; the signatory on a business application, or the `director` / `authorised_signatory` related person on the legal owner's `relationships` claim. Attribute it via that person's `person_id`, not the legal entity's.
+`board_resolution` belongs to the applicant company. Attribute it to the legal `owner`, and make sure the document names every signatory and trader on the application. Attributed to a natural person, it returns `400`. Shareholder companies don't need one.
 
 ## Response
 

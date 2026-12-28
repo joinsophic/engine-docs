@@ -454,11 +454,11 @@ Each relationship entry:
 | `relationship_type` | enum | yes | `director`, `shareholder`, `beneficial_owner`, `trustee`, `settlor`, `authorised_signatory`, `senior_management`. A company can only be a `shareholder`; every other role needs a natural person. |
 | `control_type` | enum \| null | no | `ownership`, `voting`, `other`. |
 | `ownership_percentage` | decimal (string) \| null | no | E.g. `"25.50"`. |
-| `appointment_date` | date \| null | no | |
-| `end_date` | date \| null | no | |
+| `appointment_date` | date \| null | no | A relationship that starts in the future is ignored by onboarding. |
+| `end_date` | date \| null | no | A relationship that has ended is ignored by onboarding. |
 
 <Note>
-Different `relationship_type` values carry different onboarding requirements. `director` and `authorised_signatory` also need a `board_resolution` evidence file authorising them to act on the entity; the others don't. See [related-person requirements](/docs/onboarding/applications#related-person-requirements).
+`authorised_signatory` is deprecated: we still accept it, but onboarding ignores it. Name signatories as `signatory` authorities on the application instead. `senior_management` is needed when nobody in the ownership chain is a `beneficial_owner`. See [related-person requirements](/docs/onboarding/applications#related-person-requirements).
 </Note>
 
 ## Reference values
