@@ -52,7 +52,7 @@ indicate a redirect. Some endpoints are [idempotent](/api-reference/idempotency)
   {
       "code": "invalid_request",
       "detail": "The request is invalid.",
-      "docs": "https://docs.engine.usesophic.com/api-reference/errors#invalid_request",
+      "docs": "https://docs.engine.usesophic.com/api-reference/error-codes#invalid_request",
       "params": [
           {
               "path": "body.account_id",
@@ -67,7 +67,7 @@ indicate a redirect. Some endpoints are [idempotent](/api-reference/idempotency)
   {
       "code": "insufficient_funds",
       "detail": "The account has insufficient funds to cover the requested operation.",
-      "docs": "https://docs.engine.usesophic.com/api-reference/errors#insufficient_funds",
+      "docs": "https://docs.engine.usesophic.com/api-reference/error-codes#insufficient_funds",
       "context": {
           "available": "1000"
       }
@@ -78,7 +78,7 @@ indicate a redirect. Some endpoints are [idempotent](/api-reference/idempotency)
   {
       "code": "invalid_token",
       "detail": "The access token is invalid or has expired.",
-      "docs": "https://docs.engine.usesophic.com/api-reference/errors#invalid_token"
+      "docs": "https://docs.engine.usesophic.com/api-reference/error-codes#invalid_token"
   }
   ```
 
@@ -86,7 +86,7 @@ indicate a redirect. Some endpoints are [idempotent](/api-reference/idempotency)
   {
       "code": "server_error",
       "detail": "The service encountered an unexpected error.",
-      "docs": "https://docs.engine.usesophic.com/api-reference/errors#server_error"
+      "docs": "https://docs.engine.usesophic.com/api-reference/error-codes#server_error"
   }
   ```
 </CodeGroup>

@@ -1,0 +1,327 @@
+---
+title: Positions and Valuation
+description: "Read an account's cash and positions, what they are worth, what they have earned, and the transactions behind them"
+---
+
+Once an account is funded and trading, you'll want to show the customer what they hold, what it's worth, and how it has performed. This page covers cash balances, positions, valuation, earnings, returns and transactions. Every endpoint here needs the `read` scope, except updating a position, which needs `write`.
+
+| Question | Endpoint |
+|---|---|
+| How much cash does the account hold, and how much can it spend or withdraw? | [`GET /accounts/{account_id}/cash-balances`](/api-reference/holdings/list-cash-balances) |
+| Which instruments does the account hold? | [`GET /accounts/{account_id}/positions`](/api-reference/holdings/list-positions) |
+| What is the account worth now? | [`GET /accounts/{account_id}/valuation`](/api-reference/valuation/retrieve-current-valuation) |
+| How has its value moved over time? | [`GET /accounts/{account_id}/valuation-history`](/api-reference/valuation/retrieve-valuation-history) |
+| How much has it earned? | [`GET /accounts/{account_id}/earnings`](/api-reference/performance/retrieve-account-earnings-p&l) |
+| What rate of return has it achieved? | [`GET /accounts/{account_id}/returns`](/api-reference/performance/retrieve-account-returns-mwrr-twrr) |
+| What moved in and out of the account? | [`GET /accounts/{id}/transactions`](/api-reference/activity/list-account-transactions) |
+
+Valuation, earnings, returns and transactions are also available for a single position.
+
+## Cash balances
+
+[`GET /accounts/{account_id}/cash-balances`](/api-reference/holdings/list-cash-balances) returns one cash balance for each currency the account supports.
+
+```bash
+curl https://api.joinsophic.com/accounts/acc_9c2f/cash-balances \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
+```
+
+| Field | Meaning |
+|---|---|
+| `currency` | The currency of the balance. |
+| `total` | The total cash in that currency, across all settlement states. |
+| `available_for_trading` | The cash you can spend on buy orders. |
+| `available_for_withdrawal` | The cash you can [withdraw](/docs/funding/overview#withdrawing-cash). |
+| `reserved` | The cash held back for pending orders or withdrawals. |
+
+## Positions
+
+A position is the account's holding in one instrument. It opens with the first trade in that instrument. An account has at most one open position per instrument, but it can have earlier closed positions in the same instrument.
+
+### Listing positions
+
+[`GET /accounts/{account_id}/positions`](/api-reference/holdings/list-positions) returns the account's positions, oldest first. By default it includes closed positions. Set `open_only=true` to leave them out:
+
+```bash
+curl "https://api.joinsophic.com/accounts/acc_9c2f/positions?open_only=true" \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
+```
+
+`open_only` keeps every position that isn't `closed`, so a position that is `closing` is still included.
+
+To fetch one position, use [`GET /accounts/{account_id}/positions/{position_id}`](/api-reference/holdings/retrieve-a-position). It answers `404` if the position doesn't belong to that account.
+
+### Position fields
+
+| Field | Meaning |
+|---|---|
+| `id` | The position ID. |
+| `account` | The ID of the account that holds the position. |
+| `status` | `open`, `closing` or `closed`. See [statuses](#position-statuses). |
+| `instrument` | The instrument held, as a full instrument object. |
+| `total` | The total quantity held. |
+| `settled` | The quantity that has settled. |
+| `unsettled` | The quantity still waiting to settle. |
+| `available_for_trading` | The quantity you can sell. |
+| `reserved` | The quantity held back by pending orders. |
+| `average_price` | The average acquisition price per unit. |
+| `ytm` | The yield to maturity, as a percentage. |
+| `automatic_rollover` | Whether the position will [roll over](/docs/orders/rollovers) at maturity. |
+| `automatic_rollover_cutoff` | The last date `automatic_rollover` can be changed. |
+| `can_update_automatic_rollover` | Whether you can change `automatic_rollover` right now. |
+| `most_recent_maturity_period` | The most recent maturity period used for rollover, for example `3m`. |
+| `total_buy_trades` | The number of buy trades that make up the position. |
+| `opened_at` | When the position was opened. |
+| `closed_at` | When the position was closed, or `null` while it's still held. |
+
+Quantities are rounded to the instrument's precision, with at least two decimal places.
+
+### Position statuses
+
+| Status | Meaning |
+|---|---|
+| `open` | The position is held and can trade. |
+| `closing` | The position is being closed. No trading is allowed. |
+| `closed` | Terminal. The position is closed and no trading is allowed. |
+
+### Changing automatic rollover
+
+Send [`PUT /positions/{id}`](/api-reference/holdings/update-position) with the `write` scope to switch [automatic rollover](/docs/orders/rollovers) on or off for an open position:
+
+```bash
+curl -X PUT https://api.joinsophic.com/positions/po_3k8m \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"automatic_rollover": false}'
+```
+
+The response is the updated position. Check `can_update_automatic_rollover` before you offer the toggle to the customer: it's `false` when the instrument doesn't support automatic rollover, when the cutoff date has been reached, or when the setting is locked on the position.
+
+| Error | When |
+|---|---|
+| `400 position_not_open` | The position is `closing` or `closed`. |
+| `400` on `automatic_rollover` | The instrument doesn't support automatic rollover, or the setting is locked on this position. |
+| `403` | The `automatic_rollover_cutoff` date has been reached. |
+| `404` | The position doesn't exist. |
+
+## Valuation
+
+### Current account valuation
+
+[`GET /accounts/{account_id}/valuation`](/api-reference/valuation/retrieve-current-valuation) values the account now, in its base currency.
+
+```bash
+curl https://api.joinsophic.com/accounts/acc_9c2f/valuation \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
+```
+
+| Field | Meaning |
+|---|---|
+| `total_value` | The value of the whole account: positions plus cash. |
+| `total_position_value` | The value of the account's positions. |
+| `total_cash_value` | The value of the account's cash balances. |
+| `currency` | The currency of the three totals. |
+| `position_valuations` | The valuations of the account's positions. Each has the same shape as a [position valuation](#position-valuation). |
+| `cash_valuations` | One valuation per cash balance: the `cash_balance`, its `value`, the `currency` of that value and `asof`. |
+| `asof` | When the valuation was computed. |
+
+### Position valuation
+
+[`GET /positions/{position_id}/valuation`](/api-reference/valuation/retrieve-position-valuation) values a single position. Pass `asof` (an ISO 8601 date-time) to value it at an earlier point in time; it defaults to now.
+
+```bash
+curl "https://api.joinsophic.com/positions/po_3k8m/valuation?asof=2026-06-30T16:00:00Z" \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
+```
+
+| Field | Meaning |
+|---|---|
+| `position` | The position that was valued. |
+| `price` | The price used: the bid price, which is what the holder would receive on a sale. |
+| `value` | The position's value, including any accrued interest. |
+| `currency` | The currency of `value`, which is the currency of the instrument's price. |
+| `asof` | The point in time of the valuation. |
+
+The endpoint answers `404` if the position doesn't exist or wasn't open at `asof`.
+
+### Valuation history
+
+[`GET /accounts/{account_id}/valuation-history`](/api-reference/valuation/retrieve-valuation-history) returns the account's total value over a period, ready to chart.
+
+| Parameter | Required | Meaning |
+|---|---|---|
+| `period_start` | Yes | The first date of the period, as an ISO 8601 date. |
+| `period_end` | No | The last date of the period, as an ISO 8601 date. Defaults to today. |
+
+Both dates are included in the period.
+
+```bash
+curl "https://api.joinsophic.com/accounts/acc_9c2f/valuation-history?period_start=2026-01-01&period_end=2026-06-30" \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
+```
+
+The response has a `resolution`, the interval between points, which is `day`, and a `series` of `[timestamp, value]` pairs in chronological order:
+
+```json
+{
+  "resolution": "day",
+  "series": [
+    ["2026-07-13T09:34:12Z", "12345.67"],
+    ["2026-07-14T09:34:12Z", "12350.12"]
+  ]
+}
+```
+
+## Earnings
+
+Earnings (P&L) tell you how much money the account or position has made or lost over a period. Use [`GET /accounts/{account_id}/earnings`](/api-reference/performance/retrieve-account-earnings-p&l) for an account and [`GET /positions/{position_id}/earnings`](/api-reference/performance/retrieve-position-earnings-p&l) for a position.
+
+| Parameter | Meaning |
+|---|---|
+| `period` | A predefined period: `1d`, `1w`, `1m`, `this-month`, `3m`, `6m`, `ytd`, `1y` or `all`. Takes precedence over `period_start` and `period_end`. |
+| `period_start` | The start of the period, as an ISO 8601 date-time with a timezone. Included in the period. Defaults to when the account or position was opened. |
+| `period_end` | The end of the period, as an ISO 8601 date-time with a timezone. Excluded from the period. Defaults to now. |
+
+`this-month` runs from the first of the current month to now.
+
+```bash
+curl "https://api.joinsophic.com/accounts/acc_9c2f/earnings?period=ytd" \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
+```
+
+### Account earnings
+
+All amounts are in the account's reporting `currency`.
+
+| Field | Meaning |
+|---|---|
+| `period_start`, `period_end` | The period the earnings cover. |
+| `gross` | Everything the account earned before fees. Equals `positions.gross` plus `cash.gross`. |
+| `fees` | The fees deducted from gross earnings. |
+| `net` | Everything the account earned after fees: `gross` minus `fees`. |
+| `money_in` | The money put into the account over the period: its value at the start plus every deposit during it. Withdrawals aren't subtracted. Over the account's whole life, this is the total deposited. |
+| `simple_return` | `net` divided by `money_in`, as a decimal. `null` when nothing was put in. |
+| `simple_return_annualised` | `simple_return` annualised over the period. `null` when the period is shorter than a year. |
+| `positions` | What the account's positions earned: `gross`, `cost_basis`, `unrealized`, `unrealized_percentage`, and an `attribution`. |
+| `cash` | What uninvested foreign-currency cash gained or lost from exchange-rate movements. |
+
+The `attribution` under `positions` splits the earnings into two effects:
+
+- `investment` is what the investments themselves earned, from price changes and income, with exchange-rate movements stripped out.
+- `currency` is what exchange-rate movements added or took away on the money invested. It's zero when everything is in the account's currency.
+
+Each effect has a `total`, split into `realized` (locked in, from units sold and income paid out) and `unrealized` (from units still held and interest accrued but not yet paid). Each of those is split again into `capital` (price changes) and `income`.
+
+### Position earnings
+
+A position's earnings come in two views:
+
+| Field | Meaning |
+|---|---|
+| `trading` | The earnings in the instrument's own currency. Exchange rates play no part, so its `attribution` holds only the `investment` effect. |
+| `reporting` | The earnings in the account's base currency, with an `attribution` into `investment` and `currency` effects. Summed over all positions, these give the account's `positions` figures. |
+
+Both views carry `currency`, `cost_basis`, `gross`, `money_in`, `simple_return` and `simple_return_annualised`. `trading` also carries `unrealized_percentage`. Position earnings are before fees, because fees are charged to the account rather than to a position.
+
+<Note>
+This is the earnings shape from API version `2026-09-28`. Clients pinned to an earlier [version](/api-reference/versioning) get the earlier flat shape.
+</Note>
+
+## Returns
+
+Returns tell you the rate the account or position achieved over a period, using two methods:
+
+- The money-weighted rate of return (MWRR) weights the return by the timing and size of the money that flowed in and out.
+- The time-weighted rate of return (TWRR) removes the effect of those flows.
+
+Use [`GET /accounts/{account_id}/returns`](/api-reference/performance/retrieve-account-returns-mwrr-twrr) for an account and [`GET /positions/{position_id}/returns`](/api-reference/performance/retrieve-position-returns-mwrr-twrr) for a position. `period` is required and takes the same values as for [earnings](#earnings).
+
+```bash
+curl "https://api.joinsophic.com/accounts/acc_9c2f/returns?period=1y" \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
+```
+
+```json
+{
+  "account": "acc_9c2f",
+  "period": "1y",
+  "period_start": "2026-01-01T00:00:00Z",
+  "period_end": "2026-07-14T09:34:12Z",
+  "mwrr": { "cumulative": "0.0925", "annualised": "0.1180" },
+  "twrr": { "cumulative": "0.0871", "annualised": "0.1109" },
+  "flags": ["inception_after_period_start"]
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `period` | The period you asked for. |
+| `period_start` | The resolved start of the period. If the account or position opened after the requested start, this is when it opened. |
+| `period_end` | The resolved end of the period: when the returns were computed. |
+| `mwrr`, `twrr` | Each holds `cumulative`, the return over the period as a decimal, and `annualised`, the same return as an annual rate. Either is `null` when it can't be computed. |
+| `flags` | Signals that explain a clamped period, missing data or a rate that couldn't be computed. |
+
+| Flag | Meaning |
+|---|---|
+| `inception_after_period_start` | The account or position opened after the requested start, so `period_start` was moved to the opening. |
+| `missing_history` | There's no valuation at or before the period start, so TWRR has no opening value. |
+| `twrr_uncomputable` | TWRR is undefined for this period, for example because the account was unfunded throughout. |
+| `mwrr_uncomputable` | MWRR is undefined because there's no valuation history for the period. |
+| `xirr_no_sign_change` | MWRR can't be solved because the cash flows are all in one direction. |
+| `xirr_single_cashflow` | MWRR can't be solved because there are fewer than two cash flows. |
+
+<Note>
+This is the returns shape from API version `2026-10-29`. Clients pinned to an earlier [version](/api-reference/versioning) get flat rate fields instead of the nested `mwrr` and `twrr` objects.
+</Note>
+
+## Transactions
+
+Transactions are the account's booked activity: deposits, withdrawals, trades, fees, coupons, maturities and more. Use [`GET /accounts/{id}/transactions`](/api-reference/activity/list-account-transactions) for an account and [`GET /positions/{id}/transactions`](/api-reference/activity/list-position-transactions) for the transactions behind one position. Both return transactions newest first.
+
+| Parameter | Meaning |
+|---|---|
+| `limit` | The maximum number of transactions to return. Without it, you get them all. |
+| `transaction_types` | Only return these types. Repeat the parameter for more than one type. |
+
+```bash
+curl "https://api.joinsophic.com/accounts/acc_9c2f/transactions?transaction_types=buy&transaction_types=sell&limit=50" \
+  -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
+```
+
+| Field | Meaning |
+|---|---|
+| `id` | The transaction ID. |
+| `transaction_type` | What kind of transaction it is. See [types](#transaction-types). |
+| `summary` | A short description of the transaction. |
+| `booked_at` | When the transaction was booked. |
+| `settlement_date` | The settlement date, where there is one. |
+| `cash_amount` | The cash that moved. Positive when cash came into the balance, negative when it went out. |
+| `unit_quantity` | The units that moved. Positive when units came into the position, negative when they went out. |
+| `unit_price` | The price per unit, for trades. |
+| `accrued_interest` | The accrued interest included in `cash_amount`, for fixed-income trades. |
+| `currency` | The currency of the amounts. |
+| `instrument` | The ID of the instrument, where one is involved. |
+| `tax`, `taxes` | The total tax, and each tax applied with its `rate`, `amount` and `currency`. |
+| `reference`, `reference_type` | The resource that caused the transaction, such as an `order`, `deposit`, `withdrawal` or `fee_charge`. |
+
+### Transaction types
+
+| Type | Meaning |
+|---|---|
+| `deposit` | Cash deposited into the account. |
+| `withdrawal` | Cash withdrawn from the account. |
+| `buy` | Units of an instrument bought. |
+| `sell` | Units of an instrument sold. |
+| `fee` | A platform fee. |
+| `refund` | A refunded fee. |
+| `maturity` | A position matured and its principal was paid back. |
+| `coupon_payment` | A bond paid a coupon. |
+| `merger` | A fund merger: units of the old fund disposed of and units of the new fund issued. |
+| `fx` | A currency exchange between two cash balances. |
+| `position_migration_in` | Holdings migrated into the account. |
+| `book_transfer` | Cash moved within the account, booked as a pair that nets to zero. |
+| `write_off` | A small residual cash balance cleared by us, for example to close an account. |
+
+## Errors
+
+Every endpoint on this page answers `404` when the account or position doesn't exist. The errors specific to [changing automatic rollover](#changing-automatic-rollover) are listed in that section. See [errors](/api-reference/errors) for the error format.
