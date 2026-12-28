@@ -236,8 +236,6 @@ Every person who consents supplies these nine:
 | `costs_and_charges` | required |
 | `data_accuracy` | must be omitted |
 
-We also accept a `joint_account_agreement` from the owners of a joint application, and a `corporate_client_agreement` from the signatories of a business application. Neither is required. If you send one, include its `legal_document_version`.
-
 `data_accuracy` is an attestation; the person attests that the information they provided is accurate, so there is no legal document to version. Sending `legal_document_version` with it returns `400 invalid_request`.
 
 You can also send `identity_check`, an attestation that the person consents to their identity check. It's optional, and it must omit `legal_document_version` too.
