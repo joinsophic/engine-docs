@@ -51,11 +51,11 @@ A consent records that a person agreed to a specific [legal document version](/a
 |---|---|---|---|
 | `person` | string | yes | An authority or related person; see [attribution](#per-person-attribution). |
 | `consent_type` | string | yes | E.g. `investment_services_agreement`, `data_accuracy`. See [required consents](#required-consents) for the full list. |
-| `legal_document_version` | string | conditional | Required for every `consent_type` except `data_accuracy`. For `data_accuracy`, omit. |
+| `legal_document_version` | string | conditional | Required for every `consent_type` except the attestations `data_accuracy` and `identity_check`. For those, omit. |
 | `consented_at` | datetime | yes | ISO-8601 timestamp. |
 
 <Warning>
-Legal-document consents need a valid `legal_document_version` whose document type matches the `consent_type`. `data_accuracy` is an attestation; omit `legal_document_version` entirely. Either rule violated returns `400 invalid_request`.
+Legal-document consents need a valid `legal_document_version` whose document type matches the `consent_type`. `data_accuracy` and `identity_check` are attestations; omit `legal_document_version` entirely. Either rule violated returns `400 invalid_request`.
 </Warning>
 
 ### Evidence
@@ -230,6 +230,8 @@ Earlier versions don't ask for these.
 
 `data_accuracy` is an attestation; the person attests that the information they provided is accurate, so there is no legal document to version. Sending `legal_document_version` with it returns `400 invalid_request`.
 
+You can also send `identity_check`, an attestation that the person consents to their identity check. It's optional, and it must omit `legal_document_version` too.
+
 For every other consent, fetch a live document version via [`GET /legal-documents/{legal_document_id}/versions`](/api-reference/legal-documents/list-versions-of-a-legal-document) and pass its ID. The version's document type must equal the `consent_type`; mismatches return `400 invalid_request`.
 
 We load these legal documents into your tenant when we set it up, in each environment. Look them up with [List legal documents](/api-reference/legal-documents/list-legal-documents) rather than hard-coding version IDs, since they differ between Sandbox and Live. If a document type you need isn't listed, contact us.
@@ -242,7 +244,13 @@ On a business application, any consent attributed to the legal-entity `owner` is
 
 Persons declared in a legal authority's `relationships` claim carry their own claim and evidence requirements. Related persons don't supply consents; the application's natural authorities (owner, signatory, joint owners) carry that surface; see [required consents](#required-consents).
 
-**Required claims (every relationship type)**: the full natural-person KYC set, identical to what a natural owner or signatory supplies: `identity`, `contact_details`, `nationalities`, `residence`, `tax_residencies`, `fatca_status`, `pep_status`, `employment`, `financial_profile`, `investment_experience`, `expected_activity`.
+A related person is a natural person in every role except `shareholder`, which can also be a company. A company in any other role returns `400`. List the natural persons who ultimately own the applicant as `beneficial_owner`, also when a company is a shareholder.
+
+### Natural persons
+
+`senior_management` has no claim or evidence requirements. The rest of this section covers the other roles.
+
+**Required claims (every other relationship type)**: the full natural-person KYC set, identical to what a natural owner or signatory supplies: `identity`, `contact_details`, `nationalities`, `residence`, `tax_residencies`, `fatca_status`, `pep_status`, `employment`, `financial_profile`, `investment_experience`, `expected_activity`.
 
 Missing any of these returns `400 invalid_request` with `detail: "Missing required claims on {relationship_type} {related_person_id}: [...]"`; the list names the missing `claim_type` values.
 
@@ -252,6 +260,18 @@ Missing any of these returns `400 invalid_request` with `detail: "Missing requir
 |---|---|
 | `director`, `authorised_signatory` | One `identity_document` (passport, **or** `national_id_front` + `national_id_back`); one `selfie` (no `document_type`); one `proof_of_address`; one `board_resolution`. |
 | `shareholder`, `beneficial_owner`, `trustee`, `settlor` | One `identity_document` (passport, **or** `national_id_front` + `national_id_back`); one `selfie` (no `document_type`); one `proof_of_address`. |
+
+### Company shareholders
+
+**Required claims**: `registration`, `lei`, `contact_details`, `registered_address`, `business_nature`, `expected_activity`. An `operating_address` claim is also required when `registered_address.operating_address_is_same` is `false`. The company doesn't need its own `relationships` claim.
+
+**Evidence**: every item in the [legal owner's evidence table](#owner-legal-person), attributed to the company shareholder's person ID. That includes the ownership evidence, even though the company has no `relationships` claim: `certificate_of_directors`, `certificate_of_shareholders` and `ownership_structure`, plus `nominee_agreement` when it has nominee shareholders.
+
+**Consents**: none.
+
+<Note>
+A company first onboarded as a shareholder can't complete its own onboarding application yet; it stays in `processing`.
+</Note>
 
 ## Conditional requirements
 
@@ -346,7 +366,7 @@ Combinations outside this matrix return `400 invalid_request`.
 
 ### Which evidence types apply to each person type
 
-Natural-person evidence (`identity_document`, `proof_of_address`, `selfie`, `board_resolution`) is only valid against natural-person authorities and related persons. Legal-entity evidence (`certificate_of_*`, `financial_statements`, `ownership_structure`, `proof_of_registered_address`, `proof_of_operating_address`, `nominee_agreement`) is only valid against legal-person authorities. Mismatches return `400`.
+Natural-person evidence (`identity_document`, `proof_of_address`, `selfie`, `board_resolution`) is only valid against natural-person authorities and related persons. Legal-entity evidence (`certificate_of_*`, `financial_statements`, `ownership_structure`, `proof_of_registered_address`, `proof_of_operating_address`, `nominee_agreement`) is only valid against legal-person authorities and company shareholders. Mismatches return `400`.
 
 `board_resolution` belongs to the natural person it authorises; the signatory on a business application, or the `director` / `authorised_signatory` related person on the legal owner's `relationships` claim. Attribute it via that person's `person_id`, not the legal entity's.
 

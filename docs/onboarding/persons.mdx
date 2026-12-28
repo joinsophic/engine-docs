@@ -323,6 +323,8 @@ List authorities per person with [`GET /persons/{id}/authorities`](/api-referenc
 
 Create one person for the legal entity and one for every director, shareholder, UBO, trustee, settlor, or authorised signatory. Then add a `relationships` claim on the legal person.
 
+A shareholder can be a natural person or a company. Every other role needs a natural person. List the natural persons who ultimately own the applicant as `beneficial_owner`, also when a company is a shareholder.
+
 ```json
 {
   "person_type": "legal",

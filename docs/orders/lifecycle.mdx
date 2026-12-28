@@ -15,7 +15,7 @@ Every order moves through a defined set of statuses. Understanding this lifecycl
 | `cancelling` | We've asked the venue to cancel the order and are waiting for it to confirm. |
 | `filled` | Execution has finished, fully or partially, and the trades are recorded. No further trading happens on the order. |
 | `settled` | All trades for this order have been settled. Cash and positions reflect the final state. |
-| `cancelled` | The order was cancelled and nothing was traded. |
+| `cancelled` | The order was cancelled. Either nothing was traded, or every trade was cancelled before it settled. |
 
 ## State transitions
 
@@ -29,7 +29,7 @@ held → placed → executing → filled → settled
 
 The typical path is `placed` → `executing` → `filled` → `settled`.
 
-An order can be cancelled from `held`, `placed`, or `executing`, but not after it's been `filled`. An `executing` order can be cancelled directly or pass through `cancelling` first. A `cancelling` order ends `cancelled` when the venue confirms, goes back to `executing` if the venue refuses, or ends `filled` if it fills before the cancel lands.
+An order can be cancelled from `held`, `placed`, or `executing`, but you can't cancel it after it's been `filled`. The one way a `filled` order becomes `cancelled` is a correction on our side that cancels its last remaining trade before settlement. An `executing` order can be cancelled directly or pass through `cancelling` first. A `cancelling` order ends `cancelled` when the venue confirms, goes back to `executing` if the venue refuses, or ends `filled` if it fills before the cancel lands.
 
 ## How an order reaches `settled`
 
@@ -50,11 +50,11 @@ An order can be cancelled from `held`, `placed`, or `executing`, but not after i
 
 ## How an order gets cancelled
 
-An order can be cancelled at any point before it fills:
+An order can be cancelled before it fills, or by a trade correction after it fills:
 
 - **By you**: You can cancel an order while its `is_cancellable` is `true` (see [cancelling an order](#cancelling-an-order)).
 - **By the system**: We'll cancel an order if validation fails during processing (e.g. the instrument stops trading, or the account is suspended), or if execution fails for a reason that can't be retried.
-- **By our operations team**: When needed, for example on a venue issue.
+- **By our operations team**: When needed, for example on a venue issue. We can also cancel a trade before it settles to correct it. If that was the last remaining trade of a `filled` order, the order moves to `cancelled`.
 
 When an order is cancelled, any reserved cash or units are released back to the account, and we send the `order.cancelled` webhook event.
 
@@ -78,7 +78,7 @@ An order is considered complete when it reaches one of these terminal states:
 | Terminal state | Meaning |
 |---|---|
 | `settled` | The order was executed and all trades have settled. |
-| `cancelled` | The order was cancelled and won't be executed. |
+| `cancelled` | The order was cancelled, and none of its trades will settle. |
 
 Your integration should handle both. Don't assume every order will eventually settle; always implement a path for cancellations.
 

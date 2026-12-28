@@ -440,7 +440,7 @@ Where the business trades from. Same shape as [`residence`](#residence). Send th
 
 #### `relationships`
 
-Legal-person-only. Declares directors, shareholders, UBOs, trustees, settlors, and authorised signatories.
+Legal-person-only. Declares directors, shareholders, UBOs, trustees, settlors, authorised signatories, and senior management.
 
 | Field | Type | Required | Notes |
 |---|---|---|---|
@@ -451,7 +451,7 @@ Each relationship entry:
 | Field | Type | Required | Notes |
 |---|---|---|---|
 | `related_person` | string | yes | ID of an existing person. Unknown IDs fail the request with `400`. |
-| `relationship_type` | enum | yes | `director`, `shareholder`, `beneficial_owner`, `trustee`, `settlor`, `authorised_signatory`. |
+| `relationship_type` | enum | yes | `director`, `shareholder`, `beneficial_owner`, `trustee`, `settlor`, `authorised_signatory`, `senior_management`. A company can only be a `shareholder`; every other role needs a natural person. |
 | `control_type` | enum \| null | no | `ownership`, `voting`, `other`. |
 | `ownership_percentage` | decimal (string) \| null | no | E.g. `"25.50"`. |
 | `appointment_date` | date \| null | no | |
