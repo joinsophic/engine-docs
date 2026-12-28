@@ -1,0 +1,245 @@
+---
+title: Business example
+description: "The full set of requests to onboard a company, including one owned by another company"
+---
+
+This page takes you through onboarding a company from start to finish: first a company owned by one person, then one owned by another company, with a trader. For the rules behind each step, see [business requirements](/docs/onboarding/applications#business).
+
+All names, numbers and IDs here are made up. Replace the `per_`, `fil_` and `legal_doc_ver_` IDs with the ones we return to you.
+
+## A company with one owner
+
+Ada owns and runs Example Trading Ltd, and signs for it. That's three roles for one person, but you create Ada once and send Ada's documents once.
+
+<Steps>
+  <Step title="Create the people">
+    Send this to [`POST /persons`](/api-reference/customers/create-a-person). Do the same for every director, owner, signatory and trader. We'll call the returned ID `per_ada`.
+
+    ```json
+    {
+      "person_type": "natural",
+      "claims": [
+        {"claim_type": "identity", "first_name": "Ada", "last_name": "Example", "date_of_birth": "1985-12-10"},
+        {"claim_type": "contact_details", "phone_number": "+35799000001", "email": "ada@example.com"},
+        {"claim_type": "nationalities", "nationalities": [{"country_code": "CY", "basis": "birth"}]},
+        {"claim_type": "residence", "line1": "1 Example Street", "postal_code": "1000", "city": "Nicosia", "country_code": "CY"},
+        {"claim_type": "tax_residencies", "tax_residencies": [{"country_code": "CY", "tin": "00000000T"}]},
+        {"claim_type": "fatca_status", "is_us_person": false},
+        {"claim_type": "pep_status", "is_pep": false, "has_pep_association": false},
+        {"claim_type": "investment_experience", "has_prior_experience": true, "asset_classes": ["equities"]}
+      ]
+    }
+    ```
+
+    If a person is politically exposed, or a relative or close associate of someone who is, add a [`financial_profile`](/docs/onboarding/claims#financial_profile) claim.
+  </Step>
+  <Step title="Create the company">
+    Send this to [`POST /persons`](/api-reference/customers/create-a-person) once its people exist. The `relationships` claim links them. We'll call the returned ID `per_trading_ltd`.
+
+    ```json
+    {
+      "person_type": "legal",
+      "claims": [
+        {"claim_type": "registration", "legal_name": "Example Trading Ltd", "registration_number": "HE000001", "date_of_incorporation": "2020-06-01", "country_of_incorporation": "CY", "entity_type": "private_company"},
+        {"claim_type": "lei", "identifier": "00000000000000000001", "expiry_date": "2030-01-01"},
+        {"claim_type": "contact_details", "phone_number": "+35725000001", "email": "info@example.com"},
+        {"claim_type": "registered_address", "line1": "10 Example Avenue", "postal_code": "1010", "city": "Nicosia", "country_code": "CY", "operating_address_is_same": true},
+        {"claim_type": "business_nature", "business_activity": "technology", "annual_turnover_eur": "1m_3m", "is_regulated": false, "issues_bearer_shares": false, "has_nominee_shareholders": false, "has_shell_bank_relationships": false},
+        {"claim_type": "expected_activity", "funding_currency": "EUR", "asset_classes": ["equities"], "annual_transactions": "1_10", "investment_amount": "100k_250k"},
+        {
+          "claim_type": "relationships",
+          "relationships": [
+            {"related_person": "per_ada", "relationship_type": "director"},
+            {"related_person": "per_ada", "relationship_type": "beneficial_owner", "ownership_percentage": "100.00"}
+          ]
+        }
+      ]
+    }
+    ```
+  </Step>
+  <Step title="Upload the documents">
+    Upload each document with the [Files API](/api-reference/files/create-a-file) and keep the IDs. The company needs seven, and each person needs an identity document, a selfie and a proof of address.
+
+    The board resolution belongs to the company, and it must name every signatory and trader on the application.
+  </Step>
+  <Step title="Submit the application">
+    Send this to [`POST /onboarding/applications`](/api-reference/onboarding/submit-an-onboarding-application). The signatory gives the consents.
+
+    ```json
+    {
+      "customer_type": "business",
+      "authorities": [
+        {"person": "per_trading_ltd", "authority_type": "owner"},
+        {"person": "per_ada", "authority_type": "signatory"}
+      ],
+      "consents": [
+        {"person": "per_ada", "consent_type": "investment_services_agreement", "legal_document_version": "legal_doc_ver_isa", "consented_at": "2026-12-28T09:30:00Z"},
+        {"person": "per_ada", "consent_type": "risk_disclosures", "legal_document_version": "legal_doc_ver_risk", "consented_at": "2026-12-28T09:30:00Z"},
+        {"person": "per_ada", "consent_type": "conflicts_of_interest_policy", "legal_document_version": "legal_doc_ver_coi", "consented_at": "2026-12-28T09:30:00Z"},
+        {"person": "per_ada", "consent_type": "complaints_handling_policy", "legal_document_version": "legal_doc_ver_complaints", "consented_at": "2026-12-28T09:30:00Z"},
+        {"person": "per_ada", "consent_type": "client_assets_safeguarding_policy", "legal_document_version": "legal_doc_ver_cass", "consented_at": "2026-12-28T09:30:00Z"},
+        {"person": "per_ada", "consent_type": "investor_compensation_fund_policy", "legal_document_version": "legal_doc_ver_icf", "consented_at": "2026-12-28T09:30:00Z"},
+        {"person": "per_ada", "consent_type": "order_execution_policy", "legal_document_version": "legal_doc_ver_oep", "consented_at": "2026-12-28T09:30:00Z"},
+        {"person": "per_ada", "consent_type": "costs_and_charges", "legal_document_version": "legal_doc_ver_cc", "consented_at": "2026-12-28T09:30:00Z"},
+        {"person": "per_ada", "consent_type": "data_accuracy", "consented_at": "2026-12-28T09:30:00Z"}
+      ],
+      "evidence": [
+        {"person": "per_trading_ltd", "evidence_type": "certificate_of_good_standing", "file": "fil_trading_good_standing"},
+        {"person": "per_trading_ltd", "evidence_type": "proof_of_registered_address", "file": "fil_trading_address"},
+        {"person": "per_trading_ltd", "evidence_type": "financial_statements", "file": "fil_trading_accounts"},
+        {"person": "per_trading_ltd", "evidence_type": "certificate_of_directors", "file": "fil_trading_directors"},
+        {"person": "per_trading_ltd", "evidence_type": "certificate_of_shareholders", "file": "fil_trading_shareholders"},
+        {"person": "per_trading_ltd", "evidence_type": "ownership_structure", "file": "fil_trading_ownership"},
+        {"person": "per_trading_ltd", "evidence_type": "board_resolution", "document_type": "board_resolution", "file": "fil_trading_board_resolution"},
+        {"person": "per_ada", "evidence_type": "identity_document", "document_type": "passport", "file": "fil_ada_passport"},
+        {"person": "per_ada", "evidence_type": "selfie", "file": "fil_ada_selfie"},
+        {"person": "per_ada", "evidence_type": "proof_of_address", "document_type": "utility_bill", "file": "fil_ada_address"}
+      ]
+    }
+    ```
+
+    We return `201` with `status` `pending`. See [application statuses](/docs/onboarding/applications#application-statuses-and-outcomes) for what happens next.
+  </Step>
+</Steps>
+
+## A company owned by another company
+
+Example Operations Ltd is owned by Example Holdings Ltd, which Ada owns. Ada signs for Example Operations Ltd, and Grace only places orders for it.
+
+Three things change compared with the first example:
+
+- The shareholder company needs its own claims, `relationships` and documents, so we can follow the ownership down to Ada. It doesn't need a board resolution.
+- Grace has a `trading` authority. A trader needs the same claims and documents as a signatory, and gives their own consents.
+- The board resolution of Example Operations Ltd names both Ada and Grace.
+
+<Steps>
+  <Step title="Create the people">
+    Create Ada and Grace with the same claims as in the first example. We'll call them `per_ada` and `per_grace`.
+  </Step>
+  <Step title="Create the shareholder company">
+    Start at the top of the chain, because a related person must exist before you name them. We'll call this one `per_holdings_ltd`.
+
+    ```json
+    {
+      "person_type": "legal",
+      "claims": [
+        {"claim_type": "registration", "legal_name": "Example Holdings Ltd", "registration_number": "HE000002", "date_of_incorporation": "2020-06-01", "country_of_incorporation": "CY", "entity_type": "private_company"},
+        {"claim_type": "lei", "identifier": "00000000000000000002", "expiry_date": "2030-01-01"},
+        {"claim_type": "contact_details", "phone_number": "+35725000001", "email": "holdings@example.com"},
+        {"claim_type": "registered_address", "line1": "10 Example Avenue", "postal_code": "1010", "city": "Nicosia", "country_code": "CY", "operating_address_is_same": true},
+        {"claim_type": "business_nature", "business_activity": "technology", "annual_turnover_eur": "1m_3m", "is_regulated": false, "issues_bearer_shares": false, "has_nominee_shareholders": false, "has_shell_bank_relationships": false},
+        {"claim_type": "expected_activity", "funding_currency": "EUR", "asset_classes": ["equities"], "annual_transactions": "1_10", "investment_amount": "100k_250k"},
+        {
+          "claim_type": "relationships",
+          "relationships": [
+            {"related_person": "per_ada", "relationship_type": "director"},
+            {"related_person": "per_ada", "relationship_type": "beneficial_owner", "ownership_percentage": "100.00"}
+          ]
+        }
+      ]
+    }
+    ```
+  </Step>
+  <Step title="Create the company that applies">
+    Name the shareholder company as `shareholder`. We'll call this one `per_operations_ltd`.
+
+    ```json
+    {
+      "person_type": "legal",
+      "claims": [
+        {"claim_type": "registration", "legal_name": "Example Operations Ltd", "registration_number": "HE000003", "date_of_incorporation": "2020-06-01", "country_of_incorporation": "CY", "entity_type": "private_company"},
+        {"claim_type": "lei", "identifier": "00000000000000000003", "expiry_date": "2030-01-01"},
+        {"claim_type": "contact_details", "phone_number": "+35725000001", "email": "operations@example.com"},
+        {"claim_type": "registered_address", "line1": "10 Example Avenue", "postal_code": "1010", "city": "Nicosia", "country_code": "CY", "operating_address_is_same": true},
+        {"claim_type": "business_nature", "business_activity": "technology", "annual_turnover_eur": "1m_3m", "is_regulated": false, "issues_bearer_shares": false, "has_nominee_shareholders": false, "has_shell_bank_relationships": false},
+        {"claim_type": "expected_activity", "funding_currency": "EUR", "asset_classes": ["equities"], "annual_transactions": "1_10", "investment_amount": "100k_250k"},
+        {
+          "claim_type": "relationships",
+          "relationships": [
+            {"related_person": "per_ada", "relationship_type": "director"},
+            {"related_person": "per_holdings_ltd", "relationship_type": "shareholder", "ownership_percentage": "100.00"}
+          ]
+        }
+      ]
+    }
+    ```
+  </Step>
+  <Step title="Submit the application">
+    Only the company that applies is an `owner`. The shareholder company isn't an authority; we find it through the `relationships` claim.
+
+    ```json
+    {
+      "customer_type": "business",
+      "authorities": [
+        {"person": "per_operations_ltd", "authority_type": "owner"},
+        {"person": "per_ada", "authority_type": "signatory"},
+        {"person": "per_grace", "authority_type": "trading"}
+      ],
+      "consents": [
+        {"person": "per_ada", "consent_type": "investment_services_agreement", "legal_document_version": "legal_doc_ver_isa", "consented_at": "2026-12-28T09:30:00Z"},
+        {"person": "per_ada", "consent_type": "risk_disclosures", "legal_document_version": "legal_doc_ver_risk", "consented_at": "2026-12-28T09:30:00Z"},
+        {"person": "per_ada", "consent_type": "conflicts_of_interest_policy", "legal_document_version": "legal_doc_ver_coi", "consented_at": "2026-12-28T09:30:00Z"},
+        {"person": "per_ada", "consent_type": "complaints_handling_policy", "legal_document_version": "legal_doc_ver_complaints", "consented_at": "2026-12-28T09:30:00Z"},
+        {"person": "per_ada", "consent_type": "client_assets_safeguarding_policy", "legal_document_version": "legal_doc_ver_cass", "consented_at": "2026-12-28T09:30:00Z"},
+        {"person": "per_ada", "consent_type": "investor_compensation_fund_policy", "legal_document_version": "legal_doc_ver_icf", "consented_at": "2026-12-28T09:30:00Z"},
+        {"person": "per_ada", "consent_type": "order_execution_policy", "legal_document_version": "legal_doc_ver_oep", "consented_at": "2026-12-28T09:30:00Z"},
+        {"person": "per_ada", "consent_type": "costs_and_charges", "legal_document_version": "legal_doc_ver_cc", "consented_at": "2026-12-28T09:30:00Z"},
+        {"person": "per_ada", "consent_type": "data_accuracy", "consented_at": "2026-12-28T09:30:00Z"},
+        {"person": "per_grace", "consent_type": "investment_services_agreement", "legal_document_version": "legal_doc_ver_isa", "consented_at": "2026-12-28T09:30:00Z"},
+        {"person": "per_grace", "consent_type": "risk_disclosures", "legal_document_version": "legal_doc_ver_risk", "consented_at": "2026-12-28T09:30:00Z"},
+        {"person": "per_grace", "consent_type": "conflicts_of_interest_policy", "legal_document_version": "legal_doc_ver_coi", "consented_at": "2026-12-28T09:30:00Z"},
+        {"person": "per_grace", "consent_type": "complaints_handling_policy", "legal_document_version": "legal_doc_ver_complaints", "consented_at": "2026-12-28T09:30:00Z"},
+        {"person": "per_grace", "consent_type": "client_assets_safeguarding_policy", "legal_document_version": "legal_doc_ver_cass", "consented_at": "2026-12-28T09:30:00Z"},
+        {"person": "per_grace", "consent_type": "investor_compensation_fund_policy", "legal_document_version": "legal_doc_ver_icf", "consented_at": "2026-12-28T09:30:00Z"},
+        {"person": "per_grace", "consent_type": "order_execution_policy", "legal_document_version": "legal_doc_ver_oep", "consented_at": "2026-12-28T09:30:00Z"},
+        {"person": "per_grace", "consent_type": "costs_and_charges", "legal_document_version": "legal_doc_ver_cc", "consented_at": "2026-12-28T09:30:00Z"},
+        {"person": "per_grace", "consent_type": "data_accuracy", "consented_at": "2026-12-28T09:30:00Z"}
+      ],
+      "evidence": [
+        {"person": "per_operations_ltd", "evidence_type": "certificate_of_good_standing", "file": "fil_operations_good_standing"},
+        {"person": "per_operations_ltd", "evidence_type": "proof_of_registered_address", "file": "fil_operations_address"},
+        {"person": "per_operations_ltd", "evidence_type": "financial_statements", "file": "fil_operations_accounts"},
+        {"person": "per_operations_ltd", "evidence_type": "certificate_of_directors", "file": "fil_operations_directors"},
+        {"person": "per_operations_ltd", "evidence_type": "certificate_of_shareholders", "file": "fil_operations_shareholders"},
+        {"person": "per_operations_ltd", "evidence_type": "ownership_structure", "file": "fil_operations_ownership"},
+        {"person": "per_operations_ltd", "evidence_type": "board_resolution", "document_type": "board_resolution", "file": "fil_operations_board_resolution"},
+        {"person": "per_holdings_ltd", "evidence_type": "certificate_of_good_standing", "file": "fil_holdings_good_standing"},
+        {"person": "per_holdings_ltd", "evidence_type": "proof_of_registered_address", "file": "fil_holdings_address"},
+        {"person": "per_holdings_ltd", "evidence_type": "financial_statements", "file": "fil_holdings_accounts"},
+        {"person": "per_holdings_ltd", "evidence_type": "certificate_of_directors", "file": "fil_holdings_directors"},
+        {"person": "per_holdings_ltd", "evidence_type": "certificate_of_shareholders", "file": "fil_holdings_shareholders"},
+        {"person": "per_holdings_ltd", "evidence_type": "ownership_structure", "file": "fil_holdings_ownership"},
+        {"person": "per_ada", "evidence_type": "identity_document", "document_type": "passport", "file": "fil_ada_passport"},
+        {"person": "per_ada", "evidence_type": "selfie", "file": "fil_ada_selfie"},
+        {"person": "per_ada", "evidence_type": "proof_of_address", "document_type": "utility_bill", "file": "fil_ada_address"},
+        {"person": "per_grace", "evidence_type": "identity_document", "document_type": "passport", "file": "fil_grace_passport"},
+        {"person": "per_grace", "evidence_type": "selfie", "file": "fil_grace_selfie"},
+        {"person": "per_grace", "evidence_type": "proof_of_address", "document_type": "utility_bill", "file": "fil_grace_address"}
+      ]
+    }
+    ```
+  </Step>
+</Steps>
+
+If there are more companies in between, repeat the shareholder step for each one, starting from the company furthest from the applicant.
+
+## A company with no beneficial owner
+
+If nobody in the chain is a `beneficial_owner`, name a senior manager in the applicant's own `relationships` claim, and send their claims and documents as you would for an owner:
+
+```json
+{
+  "claim_type": "relationships",
+  "relationships": [
+    {"related_person": "per_ada", "relationship_type": "director"},
+    {"related_person": "per_grace", "relationship_type": "senior_management"}
+  ]
+}
+```
+
+See [no beneficial owner](/docs/onboarding/applications#no-beneficial-owner) for when this applies.
+
+## Where to next
+
+- [Requirements by customer type](/docs/onboarding/applications#requirements-by-customer-type) lists every claim, document and consent.
+- [Errors](/docs/onboarding/errors#onboarding-application-errors) explains each `400` and how to fix it.

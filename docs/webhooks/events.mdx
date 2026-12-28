@@ -13,7 +13,7 @@ We send a webhook for each event listed below. Every active webhook in your acco
 
 Event payloads follow the [Event](/api-reference/events/list-events) resource schema. The `name` field matches the event type in the table, and `resource` identifies the resource that changed.
 
-As of now, events do not carry any data in the `data` field. It is always an empty object. To get the latest state, fetch the resource using `resource.id` and `resource.resource_type` (for example, call [Retrieve order](/api-reference/trading/retrieve-an-order) when `resource_type` is `order`).
+For most events, `data` is an empty object. The exceptions are the [corporate action events](#corporate-action-events), which carry their full terms in `data`. For every other event, to get the latest state, fetch the resource using `resource.id` and `resource.resource_type` (for example, call [Retrieve order](/api-reference/trading/retrieve-an-order) when `resource_type` is `order`).
 
 ```json
 {
@@ -27,6 +27,83 @@ As of now, events do not carry any data in the `data` field. It is always an emp
   "created_at": "2026-01-15T10:30:00Z"
 }
 ```
+
+### Corporate action events
+
+`corporate_action.announced` and `corporate_action.updated` carry the action's full current terms in `data`. Read the terms from the event: there's no endpoint to fetch a corporate action.
+
+Here's a coupon announcement:
+
+```json
+{
+  "id": "evt_def456",
+  "name": "corporate_action.announced",
+  "resource": {
+    "id": "coa_abc123",
+    "resource_type": "corporate_action"
+  },
+  "data": {
+    "message_function": "NEWM",
+    "event_type": "coupon_payment",
+    "event_code": "INTR",
+    "mandatory_voluntary_indicator": "MAND",
+    "instrument": {
+      "id": "in_abc123",
+      "isin": "XS0000000000",
+      "name": "Example Bond 2030"
+    },
+    "official_reference": null,
+    "custodian_reference": null,
+    "effective_date": "2026-07-31",
+    "record_date": "2026-07-30",
+    "payment_date": "2026-07-31",
+    "options": [
+      {
+        "option_number": "001",
+        "option_type": "CASH",
+        "is_default": true,
+        "movements": [
+          {
+            "movement_type": "CASH",
+            "credit_debit_indicator": "CRED",
+            "payment_date": "2026-07-31",
+            "rate": "4.5",
+            "amount_per_unit": "0.045",
+            "currency": "EUR"
+          }
+        ]
+      }
+    ]
+  },
+  "created_at": "2026-07-15T10:30:00Z"
+}
+```
+
+| Field | Notes |
+|---|---|
+| `message_function` | `NEWM` on `corporate_action.announced`, `REPL` on `corporate_action.updated`. |
+| `event_type`, `event_code` | `maturity` (`REDM`), `coupon_payment` (`INTR`) or `merger` (`MRGR`). |
+| `official_reference`, `custodian_reference` | Set on mergers when known, otherwise `null`. |
+| `record_date`, `payment_date` | `null` when not known. |
+| `options[].movements` | What holders receive. A `CASH` movement has `rate`, `amount_per_unit` and `currency`, each `null` when it doesn't apply or isn't known. |
+
+Decimal values are strings. On a merger, `option_type` is `SECU` and the first movement is a `SECURITIES` one:
+
+```json
+{
+  "movement_type": "SECURITIES",
+  "credit_debit_indicator": "CRED",
+  "payment_date": "2026-07-31",
+  "isin": "IE00TARGET01",
+  "ratio": {"new": "0.85", "old": "1"},
+  "ratio_strike_date": "2026-05-28",
+  "fraction": {"rounding": "round_down", "disposition": "cash_in_lieu"}
+}
+```
+
+Holders receive `ratio.new` units for every `ratio.old` units they hold. When `fraction.disposition` is `cash_in_lieu`, a `CASH` movement follows, and its `amount_per_unit` is paid per fractional unit of the instrument held before the merger. When it's `forfeit`, there's no cash movement.
+
+Treat `corporate_action.updated` as an upsert keyed on `resource.id`: it replaces all earlier terms, and it can arrive for an action you never received as announced, or before that announcement.
 
 ## Event types
 

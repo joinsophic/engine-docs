@@ -27,6 +27,16 @@ export const webhookEvents = [
     "description": "An account is suspended."
   },
   {
+    "name": "corporate_action.announced",
+    "resource_type": "corporate_action",
+    "description": "A corporate action is announced for an instrument you have access to."
+  },
+  {
+    "name": "corporate_action.updated",
+    "resource_type": "corporate_action",
+    "description": "A corporate action's dates or terms change. Carries the full current terms. Treat it as an upsert: it can arrive for an action you did not receive as announced, or before that action's announcement."
+  },
+  {
     "name": "customer_authority.revoked",
     "resource_type": "customer_authority",
     "description": "A customer's authority is revoked."
