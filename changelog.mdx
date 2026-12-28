@@ -9,28 +9,33 @@ Track what's new and what's changed in our API. We publish an entry for every us
 Subscribe to updates via the RSS feed at [`/changelog/rss.xml`](https://docs.engine.usesophic.com/changelog/rss.xml).
 
 <Update label="December 28, 2026" description="additions">
-  ## Bills and bonds now follow their issuer country's public holidays
+  ## Business applications check the whole ownership chain
+
+  When a company applies, we now follow every shareholder company down to the natural persons who own the applicant. We also ask for less from the people around the company, and you can add people who only trade. Our new [business example](/docs/onboarding/business-example) shows the full set of requests.
+
+  <Warning>These rules apply on every API version, so check your integration now. An application that attributes the `board_resolution` to a signatory or director returns `400`.</Warning>
+
+  **Added**
+  - The `trading` authority is now accepted on business applications in [Submit an onboarding application](/api-reference/onboarding/submit-an-onboarding-application). It's optional. A trader supplies the same claims and evidence as a signatory and gives their own consents. You still need at least one signatory.
+
+  **Changed**
+  - The `board_resolution` now belongs to the applicant company. Previously each signatory and director had their own. Send one, attributed to the legal `owner`, that names every signatory and trader.
+  - A shareholder company now needs its own `relationships` claim, naming at least one current `shareholder` or `beneficial_owner`. We check the people and companies it names like the applicant's own, however many companies are in between. It doesn't need a `board_resolution`.
+  - Cross-shareholdings aren't supported. If two companies own shares in each other, directly or through other companies, submission returns `400`.
+  - If nobody in the ownership chain is a `beneficial_owner`, the applicant must name a `senior_management` person, who supplies the same claims and evidence as a beneficial owner.
+  - Signatories and related persons on a business application no longer need `employment` or `financial_profile` claims. A politically exposed person, or a relative or close associate of one, still needs `financial_profile`.
+  - Only current relationships count. We ignore one that starts in the future or has ended, and evidence attributed to that person returns `400`.
+
+  **Deprecated**
+  - `authorised_signatory` in a `relationships` claim. We still accept it, but onboarding ignores it. Name signatories as `signatory` authorities on the application instead.
+
+  ### Bills and bonds now follow their issuer country's public holidays
 
   A bill or bond order now waits when the issuer country's market is closed, and goes out on days that market is open. Previously every bill and bond without exchange trading hours followed UK bank holidays, so an order could go out on a day the issuer's market was shut, or wait on a day it was open.
 
   **Changed**
   - Bills and bonds without exchange trading hours now follow their issuer country's public holidays for Cyprus, France, Germany, Greece, Spain, the UK and the US (where we follow the bond market's holidays). If you place an order on one of those holidays, it stays in `executing` and we send it to the market when trading reopens.
   - Bills and bonds from other issuers, and other instruments without exchange trading hours except currency pairs, follow our dealing desk's calendar. That calendar now uses Cyprus public holidays instead of UK bank holidays.
-
-  ### Business applications check the whole ownership chain
-
-  When a company applies, we now follow every corporate shareholder down to the natural persons who ultimately own the applicant, and the company itself carries the board resolution. These rules apply on every API version.
-
-  **Added**
-  - The `trading` authority is now accepted on a business application in [Submit an onboarding application](/api-reference/onboarding/submit-an-onboarding-application). A trader is checked like a signatory, with the same claims and evidence, but signs no agreements on the company's behalf.
-
-  **Changed**
-  - The `board_resolution` evidence of a business application is now required on the company itself, not on each signatory and director. One attributed to a natural person returns `400`.
-  - A company that owns shares in the applicant is now looked through to the natural persons who own it, at any depth: each corporate shareholder is asked for the same claims and ownership evidence as the applicant's own legal owner, and its owners are checked like the applicant's own people. Every company in the chain must name at least one shareholder or beneficial owner; one that names only directors fails submission with `400`. Companies that own shares in each other are refused at submission with `400`.
-  - When nobody in the ownership chain is a beneficial owner, the applicant must name a `senior_management` related person, or submission fails with `400`.
-  - A relationship whose start date is in the future, or whose end date has passed, is ignored rather than checked. Evidence attributed to such a person returns `400`, since we don't need the documents of people who aren't involved.
-  - Signatories, traders and other related persons on a business application are no longer asked for their employment or financial profile claims. A politically exposed person, or their close associate, still gives their financial profile, for their source of wealth.
-  - `authorised_signatory` in a `relationships` claim is deprecated: it's still accepted so existing claims read back, but onboarding ignores it. Name signatories as `signatory` authorities on the application instead.
 </Update>
 
 
@@ -62,7 +67,7 @@ Subscribe to updates via the RSS feed at [`/changelog/rss.xml`](https://docs.eng
   ### Companies can own shares in a business applicant
 
   **Added**
-  - A related person declared in a legal owner's `relationships` claim on [Submit an onboarding application](/api-reference/onboarding/submit-an-onboarding-application) can now be a legal person (a company) in the `shareholder` role. A corporate shareholder is asked for the same claims and evidence as the applicant's own legal owner, with one exception: it doesn't need its own `relationships` claim. Its ownership evidence is still required (`certificate_of_directors`, `certificate_of_shareholders` and `ownership_structure`, plus `nominee_agreement` when it has nominee shareholders), and it gives no consents. List the natural persons who ultimately own the applicant as `beneficial_owner`, also when a company is a shareholder. One known limit for now: a company first onboarded as a shareholder can't complete its own onboarding application yet; it stays in `processing`.
+  - A related person declared in a legal owner's `relationships` claim on [Submit an onboarding application](/api-reference/onboarding/submit-an-onboarding-application) can now be a legal person (a company) in the `shareholder` role. A corporate shareholder is asked for the same claims and evidence as the applicant's own legal owner, and gives no consents. We changed these rules on December 28, 2026; see the entry above.
 
   **Changed**
   - A company declared as `senior_management` previously passed submission with nothing asked; it now fails with `400` and a `<role> must be a natural person` detail. A company in any other natural-person role already failed, and now returns the same clearer error.
