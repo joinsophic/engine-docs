@@ -16,6 +16,21 @@ Subscribe to updates via the RSS feed at [`/changelog/rss.xml`](https://docs.eng
   **Changed**
   - Bills and bonds without exchange trading hours now follow their issuer country's public holidays for Cyprus, France, Germany, Greece, Spain, the UK and the US (where we follow the bond market's holidays). If you place an order on one of those holidays, it stays in `executing` and we send it to the market when trading reopens.
   - Bills and bonds from other issuers, and other instruments without exchange trading hours except currency pairs, follow our dealing desk's calendar. That calendar now uses Cyprus public holidays instead of UK bank holidays.
+
+  ### Business applications check the whole ownership chain
+
+  When a company applies, we now follow every corporate shareholder down to the natural persons who ultimately own the applicant, and the company itself carries the board resolution. These rules apply on every API version.
+
+  **Added**
+  - The `trading` authority is now accepted on a business application in [Submit an onboarding application](/api-reference/onboarding/submit-an-onboarding-application). A trader is checked like a signatory, with the same claims and evidence, but signs no agreements on the company's behalf.
+
+  **Changed**
+  - The `board_resolution` evidence of a business application is now required on the company itself, not on each signatory and director. One attributed to a natural person returns `400`.
+  - A company that owns shares in the applicant is now looked through to the natural persons who own it, at any depth: each corporate shareholder is asked for the same claims and ownership evidence as the applicant's own legal owner, and its owners are checked like the applicant's own people. Every company in the chain must name at least one shareholder or beneficial owner; one that names only directors fails submission with `400`. Companies that own shares in each other are refused at submission with `400`.
+  - When nobody in the ownership chain is a beneficial owner, the applicant must name a `senior_management` related person, or submission fails with `400`.
+  - A relationship whose start date is in the future, or whose end date has passed, is ignored rather than checked. Evidence attributed to such a person returns `400`, since we don't need the documents of people who aren't involved.
+  - Signatories, traders and other related persons on a business application are no longer asked for their employment or financial profile claims. A politically exposed person, or their close associate, still gives their financial profile, for their source of wealth.
+  - `authorised_signatory` in a `relationships` claim is deprecated: it's still accepted so existing claims read back, but onboarding ignores it. Name signatories as `signatory` authorities on the application instead.
 </Update>
 
 
