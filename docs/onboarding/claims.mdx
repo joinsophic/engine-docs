@@ -351,16 +351,16 @@ Supply a `tin` or `tin_exemption_reason` for each tax residency. The claim layer
 | Field | Type | Required | Notes |
 |---|---|---|---|
 | `annual_income_eur` | enum | yes | See [EUR amount bands](#eur-amount-bands). |
-| `income_sources` | array of enum | yes | Non-empty. Values: `salary`, `business_income`, `investments`, `pension`, `inheritance`, `other`. |
+| `income_sources` | array of enum | yes | Non-empty. Values: `salary`, `pension`, `rental_income`, `dividends`, `interest`. |
 | `net_worth_eur` | enum | yes | Same bands as `annual_income_eur`. |
-| `wealth_sources` | array of enum | yes | Non-empty. Values: `savings`, `business_sale`, `investments`, `inheritance`, `property_sale`, `gift`, `other`. |
+| `wealth_sources` | array of enum | yes | Non-empty. Values: `savings`, `inheritance`, `trust_fund`, `investments`, `borrowings`, `real_estate`. |
 
 #### `investment_experience`
 
 | Field | Type | Required | Notes |
 |---|---|---|---|
 | `has_prior_experience` | boolean | yes | |
-| `asset_classes` | array of enum | conditional | Non-empty when `has_prior_experience` is `true`. Values: `equities`, `bonds`, `funds`, `derivatives`, `crypto`, `other`. |
+| `asset_classes` | array of enum | conditional | Non-empty when `has_prior_experience` is `true`. Values: `treasury_bills`, `bonds`, `equities`, `etfs`, `mutual_funds`, `fx`, `cfds`, `derivatives`, `crypto`, `hedge_funds`, `private_equity`, `commodities`. |
 
 #### `expected_activity`
 
@@ -397,7 +397,7 @@ Acceptable when `person_type` is `legal`.
 | `registration_number` | string | yes | |
 | `date_of_incorporation` | date | yes | |
 | `country_of_incorporation` | string | yes | ISO-3166-1 alpha-2. |
-| `entity_type` | enum | yes | `private_limited_company`, `public_limited_company`, `partnership`, `llp`, `sole_proprietorship`, `trust`, `foundation`, `nonprofit`, `other`. |
+| `entity_type` | enum | yes | `private_company`, `public_company`, `listed_company`, `investment_firm`, `pension_provident_fund`, `investment_fund`, `insurance_firm`, `trust`, `partnership`, `bank_emi`. |
 
 #### `lei`
 
@@ -477,6 +477,6 @@ Different `relationship_type` values carry different onboarding requirements. `d
 
 ### Industry values
 
-`agriculture`, `mining`, `manufacturing`, `utilities`, `construction`, `wholesale_retail`, `transport_logistics`, `hospitality`, `media_telecoms`, `technology`, `financial_services`, `insurance`, `real_estate`, `professional_services`, `education`, `healthcare`, `arts_entertainment`, `public_administration`, `defence`, `non_profit`, `gambling`, `extractives`, `precious_metals`, `cryptocurrency`, `other`.
+`accountancy`, `admin_secretarial`, `agricultural`, `arms_trade`, `catering_hospitality`, `company_services`, `consulting`, `creative_media`, `defence_military`, `education`, `emergency_services`, `energy`, `export_import`, `financial_services`, `gambling`, `government_public_sector`, `health_medical`, `legal`, `leisure_entertainment_tourism`, `manufacturing`, `marketing_pr_advertising`, `ngo`, `nonprofit_charity`, `oil_gas_mining`, `pharmaceuticals`, `precious_metals_stones`, `professional_services`, `property_construction_trade`, `retail`, `social_care_services`, `technology`, `telecommunications`, `transport_logistics`, `adult_entertainment`, `cannabis_cbd`, `cryptocurrencies`, `embassy_consulate`, `other`.
 
 Pair `other` with the `_other` text field on the same claim (`employment.industry_other`, `business_nature.business_activity_other`).
