@@ -9,7 +9,7 @@ based on the date when the API version was released. For example, the API versio
 
 ## Current version
 
-The current API version is **2026-12-15**.
+The current API version is **2026-12-24**.
 
 ## Specifying a version
 
@@ -18,7 +18,7 @@ Specify the API version using the `Api-Version` header:
 ```shell
 curl https://api.joinsophic.com/me \
   -H "Authorization: Bearer BEARER_TOKEN" \
-  -H "Api-Version: 2026-12-15"
+  -H "Api-Version: 2026-12-24"
 ```
 
 ## Version history
@@ -28,6 +28,7 @@ changes it introduced and how to migrate.
 
 | Version | Released | Summary |
 |---|---|---|
+| `2026-12-24` | December 24, 2026 | Claim versions no longer return their `sources`. |
 | `2026-12-15` | December 15, 2026 | Order responses may include trades with `status: "cancelled"` when an executed trade was cancelled pre-settlement. |
 | `2026-11-25` | November 25, 2026 | Joint and business onboarding applications required an extra agreement. We removed this requirement on December 10, 2026, so there's nothing to migrate. |
 | `2026-11-08` | November 8, 2026 | Placing a user-requested security buy validates the account customer's instrument eligibility. |

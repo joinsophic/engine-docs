@@ -8,6 +8,19 @@ Track what's new and what's changed in our API. We publish an entry for every us
 
 Subscribe to updates via the RSS feed at [`/changelog/rss.xml`](https://docs.joinsophic.com/changelog/rss.xml).
 
+<Update label="December 30, 2026" description="2026-12-24">
+  ## Claim versions no longer return their sources, and only onboarding claim types are served
+
+  <Info>New API version `2026-12-24`. See [Versioning](/api-reference/versioning) to migrate.</Info>
+
+  **Breaking**
+  - On `2026-12-24` and later, claim versions no longer carry `sources`, wherever they are returned: on their own from [Write a claim value for a person](/api-reference/customers/write-a-claim-value-for-a-person), [Add a version to a claim](/api-reference/customers/add-a-version-to-a-claim) and [List a claim's versions](/api-reference/customers/list-a-claims-versions), and under `latest_version`, `latest_verified_version` and `versions` of a claim. The `reference` you send with a write is still recorded. Versions before `2026-12-24` keep `sources`.
+
+  **Changed**
+  - The API now serves only the 18 identity, KYC and business claim types onboarding asks for. The advice claim types (`indicative.age`, `indicative.liquid_assets`, `experience.general`, `experience.past_downturn`, `finances.*`, `household.*`, `planning.*` and `preferences.sustainability`), including the fields documented on December 21 and 24, belong to our own apps: writing one returns `400` on every API version, whether in the claims of [Create a person](/api-reference/customers/create-a-person), on [Write a claim value for a person](/api-reference/customers/write-a-claim-value-for-a-person) or on [Add a version to a claim](/api-reference/customers/add-a-version-to-a-claim), and the `claim_type` filter of [List claims for a person](/api-reference/customers/list-claims-for-a-person) no longer accepts them.
+</Update>
+
+
 <Update label="December 29, 2026" description="additions">
   ## Business applications ask even less of shareholders and related persons
 
